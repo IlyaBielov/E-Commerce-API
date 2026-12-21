@@ -1,6 +1,7 @@
 const User = require('../models/User');
 const { StatusCodes } = require('http-status-codes');
 const CustomError = require('../errors');
+const { createTokenUser, attachCookiesToResponse } = require('../utils');
 
 const getAllUsers = async (req, res) => {
   // Фільтр виключає адмінів зі списку, але не перевіряє права запитувача.
@@ -23,15 +24,63 @@ const getSingleUser = async (req, res) => {
 };
 
 const showCurrentUser = (req, res) => {
-  res.send('Show Current User');
+  res.status(StatusCodes.OK).json({ user: req.user });
 };
 
-const updateUser = (req, res) => {
-  res.send('Update User');
+
+const updateUser = async (req, res) => {
+  const { email, name } = req.body;
+
+  if (!email || !name) {
+    throw new CustomError.BadRequestError('Please provide all values');
+  }
+
+  const user = await User.findById(req.user.userId);
+
+  if (!user) {
+    throw new CustomError.NotFoundError('User not found');
+  }
+
+  user.email = email;
+  user.name = name;
+
+  await user.save();
+
+  const tokenUser = createTokenUser(user);
+
+  attachCookiesToResponse({ res, user: tokenUser });
+
+  res.status(StatusCodes.OK).json({ user: tokenUser });
 };
 
-const updateUserPassword = (req, res) => {
-  res.send('Update User Password');
+const updateUserPassword = async (req, res) => {
+  const { oldPassword, newPassword } = req.body;
+
+  if (!oldPassword || !newPassword) {
+    throw new CustomError.BadRequestError(
+      'Please provide both values'
+    );
+  }
+
+  const user = await User.findById(req.user.userId).select('+password');
+
+  if (!user) {
+    throw new CustomError.UnauthenticatedError('Invalid Credentials');
+  }
+
+  const isPasswordCorrect = await user.comparePassword(oldPassword);
+
+  if (!isPasswordCorrect) {
+    throw new CustomError.UnauthenticatedError('Invalid Credentials');
+  }
+
+  user.password = newPassword;
+
+  await user.save();
+
+  res.status(StatusCodes.OK).json({
+    msg: 'Success! Password Updated.',
+  });
 };
 
 module.exports = {
