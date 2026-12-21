@@ -366,9 +366,16 @@
 - [x] Render service URL is listed at the top of this README
 - [x] Set `MONGO_URL`, `JWT_SECRET`, and `JWT_LIFETIME` in Render environment settings
 - [x] Deploy from the existing repository's `main` branch
-- [] git commit -m "initial commit"
-- [] heroku login
-- [] heroku create "App Name"
-- [] git remote -v
-- [] setup env vars in GUI
-- [] git push heroku master/main
+
+#### Small Fixes
+
+- [x] Verify JavaScript syntax with `node --check`
+- [x] Run `git diff --check`
+- [x] Keep the Node 22 and Mongoose 9 compatibility fixes documented above
+
+#### Deploy to Render
+
+- [x] Configure the app to listen on Render's `PORT`
+- [x] Keep the existing GitHub remote and deploy from `main`
+- [x] Configure `MONGO_URL`, `JWT_SECRET`, and `JWT_LIFETIME` as Render environment variables
+- [ ] Verify the latest deployment and API responses on Render
