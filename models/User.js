@@ -1,0 +1,42 @@
+const mongoose = require('mongoose');
+const validator = require('validator');
+const bcrypt = require('bcryptjs');
+
+const UserSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: [true, 'Please provide name'],
+    minLength: 3,
+    maxLength: 50,
+  },
+  email: {
+    type: String,
+    required: [true, 'Please provide email'],
+    unique: true, // Унікальний індекс MongoDB блокує дублікати під час запису
+    validate: {
+      validator: validator.isEmail, // Mongoose викличе функцію під час валідації
+      message: 'Please provide valid email',
+    },
+  },
+  password: {
+    type: String,
+    required: [true, 'Please provide password'],
+    minLength: 6,
+  },
+  role: {
+    type: String,
+    enum: ['user', 'admin'],
+    default: 'user', // Якщо роль не передали, користувач не отримує прав адміна
+  }
+});
+
+// Звичайна function дає Mongoose змогу прив’язати this до документа.
+UserSchema.pre('save', async function () {
+  // Під час зміни імені чи ролі зберігаємо наявний хеш.
+  if (!this.isModified('password')) return;
+
+  const salt = await bcrypt.genSalt(10); // Сіль дає різні хеші однакових паролів
+  this.password = await bcrypt.hash(this.password, salt);
+});
+
+module.exports = mongoose.model('User', UserSchema);

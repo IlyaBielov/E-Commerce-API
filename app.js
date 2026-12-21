@@ -2,18 +2,24 @@ require('dotenv').config(); // Завантажуємо .env до читання
 require('express-async-errors'); // Передає помилки з async-обробників в errorHandler
 
 const express = require('express');
+const morgan = require('morgan');
+
 const app = express();
 const port = process.env.PORT || 5000;
 
 const connectDB = require('./db/connect');
+const authRouter = require('./routes/authRoutes');
 const notFoundMiddleware = require('./middleware/not-found');
 const errorHandlerMiddleware = require('./middleware/error-handler');
 
+app.use(morgan('tiny')); // Логуємо запити, навіть якщо розбір JSON завершиться помилкою
 app.use(express.json()); // Розбирає JSON у req.body до виклику маршруту
 
 app.get('/', (req, res) => {
   res.send('E-Commerce API');
 });
+
+app.use('/api/v1/auth', authRouter);
 
 // Якщо жоден маршрут не відповів, повертаємо 404.
 app.use(notFoundMiddleware);
