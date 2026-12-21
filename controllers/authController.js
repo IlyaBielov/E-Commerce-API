@@ -36,7 +36,8 @@ const login = async (req, res) => {
     );
   }
 
-  const user = await User.findOne({ email });
+  // Для порівняння через bcrypt потрібен збережений хеш пароля.
+  const user = await User.findOne({ email }).select('+password');
 
   // Однакова помилка для обох випадків приховує, чи існує акаунт.
   if (!user) {
