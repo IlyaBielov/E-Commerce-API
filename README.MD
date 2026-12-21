@@ -367,15 +367,11 @@
 - [x] Set `MONGO_URL`, `JWT_SECRET`, and `JWT_LIFETIME` in Render environment settings
 - [x] Deploy from the existing repository's `main` branch
 
-#### Small Fixes
+#### Small Fixes — not started
 
-- [x] Verify JavaScript syntax with `node --check`
-- [x] Run `git diff --check`
-- [x] Keep the Node 22 and Mongoose 9 compatibility fixes documented above
+- [ ] Course lesson 343 has not been completed yet
 
-#### Deploy to Render
+#### Deploy to Render — not started
 
-- [x] Configure the app to listen on Render's `PORT`
-- [x] Keep the existing GitHub remote and deploy from `main`
-- [x] Configure `MONGO_URL`, `JWT_SECRET`, and `JWT_LIFETIME` as Render environment variables
+- [ ] Course lesson 344 has not been completed yet
 - [ ] Verify the latest deployment and API responses on Render
