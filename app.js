@@ -1,17 +1,28 @@
-require('dotenv').config();
+require('dotenv').config(); // Завантажуємо .env до читання PORT і MONGO_URL
+require('express-async-errors'); // Передає помилки з async-обробників в errorHandler
 
 const express = require('express');
 const app = express();
 const port = process.env.PORT || 5000;
 
 const connectDB = require('./db/connect');
+const notFoundMiddleware = require('./middleware/not-found');
+const errorHandlerMiddleware = require('./middleware/error-handler');
+
+app.use(express.json()); // Розбирає JSON у req.body до виклику маршруту
 
 app.get('/', (req, res) => {
   res.send('E-Commerce API');
 });
 
+// Якщо жоден маршрут не відповів, повертаємо 404.
+app.use(notFoundMiddleware);
+// Ставимо останнім, щоб ловити помилки з усіх попередніх обробників.
+app.use(errorHandlerMiddleware);
+
 const start = async () => {
   try {
+    // Починаємо приймати запити лише після підключення до MongoDB.
     await connectDB(process.env.MONGO_URL);
 
     app.listen(port, () => {
