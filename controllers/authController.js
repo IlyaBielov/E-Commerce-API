@@ -1,6 +1,7 @@
 const User = require('../models/User');
 const { StatusCodes } = require('http-status-codes');
 const CustomError = require('../errors');
+const { attachCookiesToResponse, createTokenUser } = require('../utils');
 
 const register = async (req, res) => {
   // Роль визначає сервер, тому ігноруємо role з тіла запиту.
@@ -17,23 +18,54 @@ const register = async (req, res) => {
 
   const user = await User.create({ name, email, password, role });
 
-  // Вибираємо поля явно, щоб хеш пароля не потрапив у відповідь.
+  const tokenUser = createTokenUser(user);
+
+  attachCookiesToResponse({ res, user: tokenUser });
+
   res.status(StatusCodes.CREATED).json({
-    user: {
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      userId: user._id,
-    },
+    user: tokenUser,
   });
 };
 
-const login = (req, res) => {
-  res.send('Login');
+const login = async (req, res) => {
+  const { email, password } = req.body;
+
+  if (!email || !password) {
+    throw new CustomError.BadRequestError(
+      'Please provide email and password'
+    );
+  }
+
+  const user = await User.findOne({ email });
+
+  // Однакова помилка для обох випадків приховує, чи існує акаунт.
+  if (!user) {
+    throw new CustomError.UnauthenticatedError('Invalid Credentials');
+  }
+
+  const isPasswordCorrect = await user.comparePassword(password);
+
+  if (!isPasswordCorrect) {
+    throw new CustomError.UnauthenticatedError('Invalid Credentials');
+  }
+
+  const tokenUser = createTokenUser(user);
+
+  attachCookiesToResponse({ res, user: tokenUser });
+
+  res.status(StatusCodes.OK).json({ user: tokenUser });
 };
 
 const logout = (req, res) => {
-  res.send('Logout');
+  // Перезаписуємо cookie клієнта. Сам JWT діє до завершення його строку.
+  res.cookie('token', 'logout', {
+    httpOnly: true,
+    expires: new Date(Date.now() + 1000),
+  });
+
+  res.status(StatusCodes.OK).json({
+    msg: 'user logged out!',
+  });
 };
 
 module.exports = { register, login, logout };

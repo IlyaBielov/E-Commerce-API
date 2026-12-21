@@ -3,6 +3,7 @@ require('express-async-errors'); // Передає помилки з async-об�
 
 const express = require('express');
 const morgan = require('morgan');
+const cookieParser = require('cookie-parser');
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -14,6 +15,8 @@ const errorHandlerMiddleware = require('./middleware/error-handler');
 
 app.use(morgan('tiny')); // Логуємо запити, навіть якщо розбір JSON завершиться помилкою
 app.use(express.json()); // Розбирає JSON у req.body до виклику маршруту
+// Після перевірки підпису cookie доступна в req.signedCookies.token.
+app.use(cookieParser(process.env.JWT_SECRET));
 
 app.get('/', (req, res) => {
   res.send('E-Commerce API');
