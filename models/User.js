@@ -22,12 +22,21 @@ const UserSchema = new mongoose.Schema({
     type: String,
     required: [true, 'Please provide password'],
     minLength: 6,
+    select: false,
   },
   role: {
     type: String,
     enum: ['user', 'admin'],
     default: 'user', // Якщо роль не передали, користувач не отримує прав адміна
   }
+});
+
+// Приховуємо хеш у JSON навіть після явного вибору через +password.
+UserSchema.set('toJSON', {
+  versionKey: false,
+  transform(doc, ret) {
+    delete ret.password;
+  },
 });
 
 // Звичайна function дає Mongoose змогу прив’язати this до документа.
