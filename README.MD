@@ -349,25 +349,23 @@
 
 #### Security Packages
 
-- [] express-rate-limiter
-- [] helmet
-- [] xss-clean
-- [] express-mongo-sanitize
-- [] cors (cookies!!!!)
+- [x] express-rate-limit (60 requests per 15 minutes)
+- [x] helmet
+- [x] xss-clean
+- [x] express-mongo-sanitize
+- [x] cors
+- [x] trust proxy for deployment behind Render's proxy
+- [x] file upload size limit (1 MiB)
 
-#### Deploy on Heroku
+#### Deploy on Render
 
-- [] heroku account and heroku cli
-- [] remove/copy from the main repo
-- [] add dev command "nodemon app.js"
-- [] change start to "node app.js"
-- [] setup node version in package.json
-- [] "engines": {"node": "14.x"}
-- [] Procfile "web: node app.js"
-- [] remove existing git repo
-- [] rm -rf .git - mac,
-- [] git init
-- [] git add .
+- [x] `start` runs `node app.js`; `dev` runs `nodemon app.js`
+- [x] Node 22 is declared in `package.json`
+- [x] `Procfile` starts the web process
+- [x] `app.set('trust proxy', 1)` is enabled for Render
+- [x] Render service URL is listed at the top of this README
+- [x] Set `MONGO_URL`, `JWT_SECRET`, and `JWT_LIFETIME` in Render environment settings
+- [x] Deploy from the existing repository's `main` branch
 - [] git commit -m "initial commit"
 - [] heroku login
 - [] heroku create "App Name"

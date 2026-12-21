@@ -4,6 +4,7 @@
   box-sizing: border-box;
 }
 /* fonts */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&family=Montserrat&display=swap');
 
 html {
   font-size: 100%;
@@ -268,27 +269,4 @@ ul {
   justify-content: center;
   margin-top: 2rem;
   gap: 1rem;
-}
-
-.form h1 {
-  font-size: 1.65rem;
-  text-align: center;
-  text-transform: none;
-}
-.container {
-  flex-wrap: wrap;
-}
-.form .btn {
-  text-transform: none;
-  letter-spacing: normal;
-}
-.form button:disabled {
-  opacity: 0.65;
-  cursor: wait;
-}
-output {
-  display: block;
-  margin-top: 1.5rem;
-  text-align: center;
-  overflow-wrap: anywhere;
 }

@@ -1,14 +1,12 @@
-# CLAUDE.md
-
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+# Codex guide for the E-Commerce API
 
 ## Context
 
 Section **10-e-commerce-api** (Udemy "Section 14: E-Commerce API", 72 lessons, ~8h, lessons 273–344) of a Node.js/Express course. The biggest project of the course, built from an empty `app.js`: users with roles (first registered user = admin), JWT in a **signed httpOnly cookie**, products (admin CRUD + image upload), reviews (one per user per product, average rating via aggregation), orders (server-side totals, fake Stripe), docs via docgen, security packages, deploy.
 
-The starter is the course's code (`app.js` is just a `console.log`; `db/`, `errors/`, `middleware/`, `mockData/` are given), prepared on 2026-11-17: dependencies bumped, `.env` created, `.gitignore` extended. **`README.MD` is a 376-line step-by-step checklist for the whole section** — the lesson order follows it; read the relevant heading before each lesson. No git repo yet — create one (like 03–09) when Ilya first asks to commit; push only when he says so.
+Read the relevant heading in `README.MD` before each lesson. Use the working tree and recent commits to identify current progress.
 
-A completed reference implementation lives at `../final/` — consult it to see where a lesson is heading. `../final-front-end/` has two optional clients (`front-end/` vanilla, `react-front-end/`) used late in the course to demo cookies. Do **not** copy-paste from `final/`; by default Ilya types the code himself — offer snippets inline or explain. (He often says "роби N" instead — then implement that lesson; see the memory `lesson-pacing`.)
+A completed reference implementation lives at `../final/` — consult it to see where a lesson is heading. `../final-front-end/` has two optional clients (`front-end/` vanilla, `react-front-end/`) used late in the course to demo cookies. Do **not** copy-paste from `final/`; by default Ilya types the code himself — offer snippets inline or explain. (He often says "роби N" instead — then implement that lesson.)
 
 ## Commands
 
@@ -35,7 +33,7 @@ A completed reference implementation lives at `../final/` — consult it to see 
 
 ## Version differences vs the course
 
-Bumped: `mongoose` 9.12.1 (exact; course: 6), `jsonwebtoken` 9, `dotenv` 16, `express` 4.21, `nodemon` 3; scripts `start` = node, `dev` = nodemon; Node 22 (`engines`). The rest stays at the course's majors (`helmet` 4, `express-rate-limit` 5, `express-mongo-sanitize` 2, `express-fileupload` 1.x, `xss-clean`). `npm audit --omit=dev` → 0 vulnerabilities.
+Bumped: `mongoose` 9.12.1 (exact; course: 6), `jsonwebtoken` 9, `dotenv` 16, `express` 4.21, `nodemon` 3; scripts `start` = node, `dev` = nodemon; Node 22 (`engines`). The rest stays at the course's majors (`helmet` 4, `express-rate-limit` 5, `express-mongo-sanitize` 2, `express-fileupload` 1.x, `xss-clean`).
 
 **Mongoose 9 — code from the videos that will NOT work as shown:**
 - `document.remove()` is gone (removed in Mongoose 7). The course uses `await product.remove()` and `await review.remove()` → use `await doc.deleteOne()`.
@@ -61,4 +59,4 @@ Other gotchas to watch for in the lessons:
 
 - When Ilya asks for help implementing something, explain the concept and show the code inline — don't write it to his files unless he explicitly asks ("роби N").
 - If he's stuck, compare his code against `../final/` mentally and point out specific differences rather than dumping the whole reference.
-- After a lesson he runs `/lesson-explain`; he often asks to commit afterwards; push only when he says so.
+- After a lesson he runs `$lesson-explain`; add short Ukrainian comments and explain the lesson in Ukrainian. Commit or push only on explicit request.

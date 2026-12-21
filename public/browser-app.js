@@ -1,44 +1,44 @@
-const form = document.querySelector('.form');
-const statusText = document.querySelector('output');
-const buttons = document.querySelectorAll('button');
+const loginFormDOM = document.querySelector('.form');
+const emailInput = document.querySelector('.email-input');
+const passwordInput = document.querySelector('.password-input');
+const testingBtn = document.querySelector('.testing-btn');
+const logoutBtn = document.querySelector('.logout-btn');
 
-async function request(path, credentials) {
-  buttons.forEach(button => button.disabled = true);
-  statusText.textContent = 'Зачекайте…';
+loginFormDOM.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!emailInput.value || !passwordInput.value) return;
+  const email = emailInput.value;
+  const password = passwordInput.value;
+  const user = { email, password };
   try {
-    const options = { cache: 'no-store' };
-    if (credentials) {
-      options.method = 'POST';
-      options.headers = { 'Content-Type': 'application/json' };
-      options.body = JSON.stringify(credentials);
-    }
+    const response = await fetch('/api/v1/auth/login', {
+      method: 'POST',
+      headers: {
+        'Content-type': 'application/json',
+      },
+      body: JSON.stringify(user),
+    });
 
-    // Браузер сам надсилає підписану cookie разом із запитами до нашого API.
-    const response = await fetch('/api/v1' + path, options);
-    const data = await response.json();
-    if (response.status === 401) {
-      statusText.textContent = credentials
-        ? 'Неправильний email або пароль.'
-        : 'Увійдіть, щоб переглянути профіль.';
-    } else if (!response.ok) {
-      statusText.textContent = data.msg || 'Не вдалося виконати запит.';
-    } else if (data.user) {
-      statusText.textContent = data.user.name + ' · ' + data.user.role;
-      if (credentials) form.reset();
-    } else {
-      form.reset();
-      statusText.textContent = 'Ви вийшли з акаунта.';
+    if (response.status === 200) {
+      emailInput.value = '';
+      passwordInput.value = '';
     }
-  } catch {
-    statusText.textContent = 'Не вдалося отримати відповідь API.';
-  } finally {
-    buttons.forEach(button => button.disabled = false);
+  } catch (error) {
+    console.log(error);
   }
-}
-
-form.addEventListener('submit', event => {
-  event.preventDefault();
-  request('/auth/login', Object.fromEntries(new FormData(form)));
 });
-document.querySelector('#profile').onclick = () => request('/users/showMe');
-document.querySelector('#logout').onclick = () => request('/auth/logout');
+
+testingBtn.addEventListener('click', async () => {
+  try {
+    const response = await fetch('/api/v1');
+  } catch (error) {
+    console.log(error);
+  }
+});
+logoutBtn.addEventListener('click', async () => {
+  try {
+    const response = await fetch('/api/v1/auth/logout');
+  } catch (error) {
+    console.log(error);
+  }
+});

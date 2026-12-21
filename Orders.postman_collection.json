@@ -1,0 +1,192 @@
+{
+  "info": {
+    "name": "Import Orders — E-Commerce API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "URL",
+      "value": "http://localhost:5000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "productId",
+      "value": "6b2929837bddab103e4e76db",
+      "type": "string"
+    },
+    {
+      "key": "orderId",
+      "value": "123",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Orders",
+      "description": "Спочатку виконай Login. Get All Orders доступний лише адміністратору. Після реалізації Create Order тест збереже ID замовлення у змінній orderId.",
+      "item": [
+        {
+          "name": "Create Order",
+          "request": {
+            "method": "POST",
+            "url": "{{URL}}/orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tax\": 399,\n  \"shippingFee\": 499,\n  \"items\": [\n    {\n      \"name\": \"Oak Office Desk\",\n      \"price\": 25999,\n      \"amount\": 2,\n      \"product\": \"{{productId}}\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Create Order\", function () {",
+                  "  if (pm.response.text() === \"createOrder\") {",
+                  "    pm.response.to.have.status(200);",
+                  "    return;",
+                  "  }",
+                  "  pm.response.to.have.status(201);",
+                  "  const data = pm.response.json();",
+                  "  pm.expect(data.order._id).to.be.a(\"string\");",
+                  "  pm.collectionVariables.set(\"orderId\", data.order._id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get All Orders",
+          "request": {
+            "method": "GET",
+            "url": "{{URL}}/orders"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Get All Orders\", function () {",
+                  "  if (pm.response.text() === \"getAllOrders\") {",
+                  "    pm.response.to.have.status(200);",
+                  "    return;",
+                  "  }",
+                  "  pm.response.to.have.status(200);",
+                  "  const data = pm.response.json();",
+                  "  pm.expect(data.orders).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Single Order",
+          "request": {
+            "method": "GET",
+            "url": "{{URL}}/orders/{{orderId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Get Single Order\", function () {",
+                  "  if (pm.response.text() === \"getSingleOrder\") {",
+                  "    pm.response.to.have.status(200);",
+                  "    return;",
+                  "  }",
+                  "  pm.response.to.have.status(200);",
+                  "  const data = pm.response.json();",
+                  "  pm.expect(data.order._id).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Current User Orders",
+          "request": {
+            "method": "GET",
+            "url": "{{URL}}/orders/showAllMyOrders"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Get Current User Orders\", function () {",
+                  "  if (pm.response.text() === \"getCurrentUserOrders\") {",
+                  "    pm.response.to.have.status(200);",
+                  "    return;",
+                  "  }",
+                  "  pm.response.to.have.status(200);",
+                  "  const data = pm.response.json();",
+                  "  pm.expect(data.orders).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Order",
+          "request": {
+            "method": "PATCH",
+            "url": "{{URL}}/orders/{{orderId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paymentIntentId\": \"someRandomPaymentId\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Update Order\", function () {",
+                  "  if (pm.response.text() === \"updateOrder\") {",
+                  "    pm.response.to.have.status(200);",
+                  "    return;",
+                  "  }",
+                  "  pm.response.to.have.status(200);",
+                  "  const data = pm.response.json();",
+                  "  pm.expect(data.order._id).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
