@@ -21,9 +21,7 @@ app.use(express.json()); // Розбирає JSON у req.body до виклик�
 // Після перевірки підпису cookie доступна в req.signedCookies.token.
 app.use(cookieParser(process.env.JWT_SECRET));
 
-app.get('/', (req, res) => {
-  res.send('E-Commerce API');
-});
+app.use(express.static(require('path').join(__dirname, 'public')));
 
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/users', userRouter);

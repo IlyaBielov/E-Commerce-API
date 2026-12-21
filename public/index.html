@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Вхід | E-Commerce API</title>
+    <link rel="stylesheet" href="/normalize.css" />
+    <link rel="stylesheet" href="/main.css" />
+    <script src="/browser-app.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <form class="form" method="post">
+        <h1>E-Commerce API</h1>
+        <div class="form-row">
+          <label for="email" class="form-label">Email</label>
+          <input id="email" type="email" class="form-input" name="email" autocomplete="username" required />
+        </div>
+        <div class="form-row">
+          <label for="password" class="form-label">Пароль</label>
+          <input id="password" type="password" class="form-input" name="password" autocomplete="current-password" required />
+        </div>
+        <button class="btn btn-block submit-btn">Увійти</button>
+        <div class="container">
+          <button type="button" class="btn" id="profile">Мій профіль</button>
+          <button type="button" class="btn" id="logout">Вийти</button>
+        </div>
+        <output role="status" aria-live="polite"></output>
+      </form>
+    </main>
+  </body>
+</html>

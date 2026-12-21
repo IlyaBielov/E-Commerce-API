@@ -1,7 +1,11 @@
 const User = require('../models/User');
 const { StatusCodes } = require('http-status-codes');
 const CustomError = require('../errors');
-const { createTokenUser, attachCookiesToResponse } = require('../utils');
+const {
+  createTokenUser,
+  attachCookiesToResponse,
+  checkPermissions,
+} = require('../utils');
 
 const getAllUsers = async (req, res) => {
   // Фільтр виключає адмінів зі списку, але не перевіряє права запитувача.
@@ -13,12 +17,13 @@ const getAllUsers = async (req, res) => {
 const getSingleUser = async (req, res) => {
   const user = await User.findById(req.params.id);
 
-  // Для коректного ID без відповідного документа findById повертає null.
   if (!user) {
     throw new CustomError.NotFoundError(
       `No user with id : ${req.params.id}`
     );
   }
+
+  checkPermissions(req.user, user._id);
 
   res.status(StatusCodes.OK).json({ user });
 };
