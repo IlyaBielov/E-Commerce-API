@@ -1,12 +1,51 @@
-## Hosted Project
+# E-Commerce API
 
-[E-Commerce API Render URL](https://node-course-e-commerce.onrender.com/)
+An e-commerce REST API built with Node.js, Express, and MongoDB as part of the Node.js and Express course. I built the backend for a product catalog, reviews, and orders, then extended it with email verification, cookie-based sessions, and password recovery.
 
-## Секція 15. Auth Workflow
+**Stack** · Node.js 22 · Express 4 · MongoDB · Mongoose 9 · JSON Web Tokens · bcrypt · Nodemailer
 
-Продовжуємо на цьому E-Commerce API з Node 22 і Mongoose 9. Для інтерфейсу використовуємо готовий React-клієнт курсу з `../../11-auth-workflow/starter/front-end`. Його dev-сервер пересилає запити `/api/v1` на `http://localhost:5000`.
+## What the API does
 
-Запусти API з цієї папки командою `npm run dev`. В іншому терміналі, також із цієї папки, запусти клієнт:
+| Area | Implementation |
+| --- | --- |
+| Accounts and sessions | Email verification, signed `HttpOnly` access and refresh cookies, MongoDB-backed refresh sessions, and logout that revokes the active refresh session. |
+| Password recovery | A timed, single-use reset link. The API stores a SHA-256 hash of the reset token and hashes the new password with bcrypt. |
+| Product catalog | Public product browsing and admin-only product creation, updates, deletion, and image uploads. |
+| Reviews | One review per user per product. MongoDB aggregation recalculates the product’s average rating and review count. |
+| Orders | The server reads product prices from MongoDB and calculates order totals in cents. Payments use a simulated Stripe flow. |
+
+### Where to look
+
+- [Authentication controller](controllers/authController.js) covers registration, email verification, login, logout, and password reset.
+- [Authentication middleware](middleware/authentication.js) connects verified sessions to protected routes and enforces role permissions.
+- [Review model](models/Review.js) defines review constraints and recalculates product ratings.
+- [Order controller](controllers/orderController.js) handles totals, order ownership, and the simulated payment step.
+
+I verified the authentication flow with an isolated MongoDB instance and tested password reset and sign-in in Chrome using the course’s React client. The client runs separately from this API.
+
+## Локальний запуск API
+
+Створи `.env` у корені репозиторію. Для локальної перевірки використовуй окрему тестову базу MongoDB і SMTP-дані свого акаунта [Ethereal](https://ethereal.email/).
+
+```dotenv
+PORT=5000
+MONGO_URL=mongodb://127.0.0.1:27017/ecommerce-auth-dev
+JWT_SECRET=replace-with-a-local-secret
+FRONTEND_ORIGIN=http://localhost:3000
+SMTP_USER=your-ethereal-username
+SMTP_PASS=your-ethereal-password
+```
+
+```bash
+npm ci
+npm run dev
+```
+
+API працює на [localhost:5000](http://localhost:5000/). На головній є проста демоформа входу та кнопка перевірки сесії.
+
+## React-клієнт секції 15
+
+Якщо бекенд відкритий у `10-e-commerce-api/starter` усередині повного репозиторію курсу, React-клієнт є в сусідній секції. В іншому терміналі, з папки бекенду:
 
 ```bash
 cd ../../11-auth-workflow/starter/front-end
@@ -22,11 +61,23 @@ require("react-scripts/scripts/start");
 
 `npm ci` потрібна для першого запуску або після зміни залежностей. Команда запуску явно задає дозволений хост для старого `react-scripts`, який із проксі та `HOST=localhost` інакше повертає помилку `allowedHosts[0]`.
 
-- [React Login](http://localhost:3000/login) після входу відкриває [Dashboard](http://localhost:3000/dashboard) з іменем, ID і роллю. Перевірено з тестовим адміном, зокрема після оновлення дашборда.
-- `DELETE /api/v1/auth/logout` видаляє cookie та завершує сесію React-клієнта. Після виходу `/api/v1/users/showMe` повертає `401`, а дашборд перенаправляє на головну.
-- [Демосторінка секції 14](http://localhost:5000/) показує результат входу й перевіряє сесію через `/api/v1/users/showMe`. Її кнопка Logout використовує `GET /api/v1/auth/logout`.
+Клієнт пересилає запити `/api/v1` на `http://localhost:5000`. Після [входу](http://localhost:3000/login) відкривається [дашборд](http://localhost:3000/dashboard) з іменем, ID та роллю.
 
-У **348. Register Controller – Refactor** модель `User` отримала поля `verificationToken`, `isVerified` і `verified`. Реєстрація повертає `201` із повідомленням і тимчасовим токеном для цього уроку. Cookie видається під час входу. Далі **349. Login Controller – Refactor**, де додамо перевірку `isVerified`. Перед цим для вправ із підтвердженням email підготувати окрему тестову базу MongoDB.
+## Auth Workflow
+
+| Метод і маршрут | Що робить |
+| --- | --- |
+| `POST /api/v1/auth/register` | Створює акаунт і надсилає лист підтвердження. Для непідтвердженого акаунта можна повторити запит із тим самим паролем, щоб надіслати лист знову. |
+| `POST /api/v1/auth/verify-email` | Приймає `email` і `verificationToken`, підтверджує адресу та споживає токен. |
+| `POST /api/v1/auth/login` | Після перевірки пароля й підтвердження пошти видає підписані `httpOnly` cookie `accessToken` на 1 день і `refreshToken` на 30 днів. |
+| `GET /api/v1/users/showMe` | Повертає поточного користувача. Якщо access-токен сплив, middleware перевіряє refresh-сесію в MongoDB і видає нову access-cookie. |
+| `DELETE /api/v1/auth/logout` | Відкликає поточну refresh-сесію й очищає cookie. Демосторінка секції 14 викликає той самий обробник через `GET /api/v1/auth/logout`. |
+| `POST /api/v1/auth/forgot-password` | Приймає `email` і надсилає підтвердженому акаунту посилання на скидання. У MongoDB зберігається хеш токена зі строком дії 10 хвилин. |
+| `POST /api/v1/auth/reset-password` | Приймає `email`, `token` і `password`, змінює пароль і споживає токен. |
+
+Для ручної перевірки зареєструй новий акаунт, відкрий лист у **Ethereal → Open Mailbox**, підтвердь адресу й увійди. Потім вийди, відкрий [Forgot Password](http://localhost:3000/forgot-password), перейди за посиланням із нового листа й увійди з новим паролем. Перше використання посилання змінює стан акаунта, повторне повертає помилку.
+
+## Конспект секції 14. E-Commerce API
 
 #### Setup Basic Express Server
 
@@ -115,12 +166,11 @@ require("react-scripts/scripts/start");
 - [x] check if email and password exist, if one missing return 400
 - [x] find user, if no user return 401
 - [x] check password, if does not match return 401
-- [x] if everything is correct, attach cookie
-  and send back the same response as in register
+- [x] require a verified email and attach the session cookies after login
 
 #### Logout Route
 
-- [x] clear the token cookie for both `GET /logout` and `DELETE /logout`
+- [x] revoke the refresh session and clear the session cookies for both `GET /logout` and `DELETE /logout`
 
 #### User Routes Structure
 
@@ -367,10 +417,8 @@ require("react-scripts/scripts/start");
 
 #### Create Docs
 
-- [] [Docgen Library] (https://github.com/thedevsaddam/docgen)
-- [x] Export Postman Collection (combined collection: E-Commerce.postman_collection.json)
-- [] docgen build -i fileName.json -o index.html
-- [] create index.html in public
+- [x] Export a Postman collection for E-Commerce API
+- [ ] Generate an HTML API reference from the collection with [Docgen](https://github.com/thedevsaddam/docgen)
 
 #### Security Packages
 
@@ -384,19 +432,12 @@ require("react-scripts/scripts/start");
 
 #### Deploy on Render
 
+[Адреса сервісу Render](https://node-course-e-commerce.onrender.com/)
+
 - [x] `start` runs `node app.js`; `dev` runs `nodemon app.js`
 - [x] Node 22 is declared in `package.json`
 - [x] `Procfile` starts the web process
 - [x] `app.set('trust proxy', 1)` is enabled for Render
-- [x] Render service URL is listed at the top of this README
-- [x] Set `MONGO_URL`, `JWT_SECRET`, and `JWT_LIFETIME` in Render environment settings
 - [x] Deploy from the existing repository's `main` branch
-
-#### Small Fixes — not started
-
-- [ ] Course lesson 343 has not been completed yet
-
-#### Deploy to Render — not started
-
-- [ ] Course lesson 344 has not been completed yet
+- [ ] Verify `MONGO_URL`, `JWT_SECRET`, `FRONTEND_ORIGIN`, `SMTP_USER`, and `SMTP_PASS` for the deployed Auth Workflow
 - [ ] Verify the latest deployment and API responses on Render
