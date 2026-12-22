@@ -15,21 +15,32 @@
       <h4>login form</h4>
       <div class="form-row">
         <label for="email" class="form-label">Email</label>
-        <input type="email" class="form-input email-input" name="email" />
+        <input
+          id="email"
+          type="email"
+          class="form-input email-input"
+          name="email"
+          autocomplete="username"
+          required
+        />
       </div>
       <div class="form-row">
         <label for="password" class="form-label">Password</label>
         <input
+          id="password"
           type="password"
           name="password"
           class="form-input password-input"
+          autocomplete="current-password"
+          required
         />
       </div>
-      <button type="submit" class="btn btn-block submit-btn">submit</button>
+      <button type="submit" class="btn btn-block submit-btn">Log in</button>
     </form>
     <div class="container">
-      <button class="btn testing-btn">Testing</button>
+      <button class="btn testing-btn">Check session</button>
       <button class="btn logout-btn">Logout</button>
+      <p class="auth-status" role="status"></p>
     </div>
     <script src="./browser-app.js"></script>
   </body>

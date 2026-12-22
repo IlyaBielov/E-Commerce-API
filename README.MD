@@ -2,6 +2,32 @@
 
 [E-Commerce API Render URL](https://node-course-e-commerce.onrender.com/)
 
+## Секція 15. Auth Workflow
+
+Продовжуємо на цьому E-Commerce API з Node 22 і Mongoose 9. Для інтерфейсу використовуємо готовий React-клієнт курсу з `../../11-auth-workflow/starter/front-end`. Його dev-сервер пересилає запити `/api/v1` на `http://localhost:5000`.
+
+Запусти API з цієї папки командою `npm run dev`. В іншому терміналі, також із цієї папки, запусти клієнт:
+
+```bash
+cd ../../11-auth-workflow/starter/front-end
+npm ci --no-audit --no-fund
+BROWSER=none HOST=localhost PORT=3000 node -e '
+const configPath = require.resolve("react-scripts/config/webpackDevServer.config");
+const createConfig = require(configPath);
+require.cache[configPath].exports = (proxy, allowedHost) =>
+  createConfig(proxy, allowedHost || "localhost");
+require("react-scripts/scripts/start");
+'
+```
+
+`npm ci` потрібна для першого запуску або після зміни залежностей. Команда запуску явно задає дозволений хост для старого `react-scripts`, який із проксі та `HOST=localhost` інакше повертає помилку `allowedHosts[0]`.
+
+- [React Login](http://localhost:3000/login) після входу відкриває [Dashboard](http://localhost:3000/dashboard) з іменем, ID і роллю. Перевірено з тестовим адміном, зокрема після оновлення дашборда.
+- `DELETE /api/v1/auth/logout` видаляє cookie та завершує сесію React-клієнта. Після виходу `/api/v1/users/showMe` повертає `401`, а дашборд перенаправляє на головну.
+- [Демосторінка секції 14](http://localhost:5000/) показує результат входу й перевіряє сесію через `/api/v1/users/showMe`. Її кнопка Logout використовує `GET /api/v1/auth/logout`.
+
+Поточний прогрес у курсі зі скриншота — **345. Important Info**. Далі **346. Intro**, **347. Setup** і **348. Register Controller – Refactor**. Для вправ із підтвердженням email підготувати окрему тестову базу MongoDB.
+
 #### Setup Basic Express Server
 
 - [x] import express and assign to variable
@@ -94,8 +120,7 @@
 
 #### Logout Route
 
-- [x] set token cookie equal to some string value
-- [x] set expires:new Date(Date.now())
+- [x] clear the token cookie for both `GET /logout` and `DELETE /logout`
 
 #### User Routes Structure
 

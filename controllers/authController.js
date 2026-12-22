@@ -58,10 +58,11 @@ const login = async (req, res) => {
 };
 
 const logout = (req, res) => {
-  // Перезаписуємо cookie клієнта. Сам JWT діє до завершення його строку.
-  res.cookie('token', 'logout', {
+  // Видаляємо cookie клієнта. Сам JWT діє до завершення його строку.
+  res.set('Cache-Control', 'no-store');
+  res.clearCookie('token', {
     httpOnly: true,
-    expires: new Date(Date.now() + 1000),
+    secure: process.env.NODE_ENV === 'production',
   });
 
   res.status(StatusCodes.OK).json({
