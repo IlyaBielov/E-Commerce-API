@@ -1,9 +1,11 @@
 const User = require('../models/User');
 const { StatusCodes } = require('http-status-codes');
 const CustomError = require('../errors');
+const { randomBytes } = require('node:crypto');
+const sendVerificationEmail = require('../utils/sendVerificationEmail');
 const {
   createTokenUser,
-  attachCookiesToResponse,
+  attachAccessCookieToResponse,
   checkPermissions,
 } = require('../utils');
 
@@ -36,7 +38,7 @@ const showCurrentUser = (req, res) => {
 const updateUser = async (req, res) => {
   const { email, name } = req.body;
 
-  if (!email || !name) {
+  if (typeof email !== 'string' || !email || !name) {
     throw new CustomError.BadRequestError('Please provide all values');
   }
 
@@ -46,16 +48,39 @@ const updateUser = async (req, res) => {
     throw new CustomError.NotFoundError('User not found');
   }
 
-  user.email = email;
+  // Поточний email діє, доки користувач не підтвердить новий.
+  const emailChanged = email !== user.email;
+  if (emailChanged) {
+    if (await User.exists({ email })) {
+      throw new CustomError.BadRequestError('Email already exists');
+    }
+    if (user.pendingEmail !== email || !user.verificationToken) {
+      user.pendingEmail = email;
+      user.verificationToken = randomBytes(40).toString('hex');
+    }
+  }
+
   user.name = name;
 
   await user.save();
 
+  if (emailChanged) {
+    await sendVerificationEmail({
+      email,
+      verificationToken: user.verificationToken,
+      origin: process.env.FRONTEND_ORIGIN,
+    });
+  }
+
   const tokenUser = createTokenUser(user);
 
-  attachCookiesToResponse({ res, user: tokenUser });
+  // Оновлюємо дані профілю в access JWT і зберігаємо чинну refresh-cookie.
+  attachAccessCookieToResponse({ res, user: tokenUser });
 
-  res.status(StatusCodes.OK).json({ user: tokenUser });
+  const msg = emailChanged
+    ? 'Check your new email to confirm the address change.'
+    : undefined;
+  res.status(StatusCodes.OK).json({ user: tokenUser, msg });
 };
 
 const updateUserPassword = async (req, res) => {

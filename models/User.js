@@ -28,14 +28,32 @@ const UserSchema = new mongoose.Schema({
     type: String,
     enum: ['user', 'admin'],
     default: 'user', // Якщо роль не передали, користувач не отримує прав адміна
-  }
+  },
+  verificationToken: String,
+  pendingEmail: {
+    type: String,
+    validate: {
+      validator: validator.isEmail,
+      message: 'Please provide valid email',
+    },
+  },
+  isVerified: {
+    type: Boolean,
+    default: false,
+  },
+  verified: Date,
+  passwordToken: { type: String, select: false },
+  passwordTokenExpirationDate: Date,
 });
 
-// Приховуємо хеш у JSON навіть після явного вибору через +password.
+// Приховуємо хеші й токени у JSON навіть після явного вибору полів.
 UserSchema.set('toJSON', {
   versionKey: false,
   transform(doc, ret) {
     delete ret.password;
+    delete ret.verificationToken;
+    delete ret.pendingEmail;
+    delete ret.passwordToken
   },
 });
 

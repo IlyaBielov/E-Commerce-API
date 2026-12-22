@@ -1,19 +1,46 @@
 const { UnauthenticatedError, UnauthorizedError } = require('../errors');
-const { isTokenValid } = require('../utils');
+const User = require('../models/User');
+const Token = require('../models/Token');
+const {
+  createTokenUser,
+  attachAccessCookieToResponse,
+  readToken
+} = require('../utils');
 
-const authenticateUser = (req, res, next) => {
-  const token = req.signedCookies.token;
-  if (!token) {
+const authenticateUser = async (req, res, next) => {
+  const { accessToken, refreshToken } = req.signedCookies;
+
+  // Чинний access JWT дає змогу пропустити запит до MongoDB.
+  const access = readToken(accessToken, 'access');
+  if (access?.user?.userId) {
+    req.user = access.user;
+    return next();
+  }
+
+  const refresh = readToken(refreshToken, 'refresh');
+  if (!refresh?.user?.userId || !refresh.refreshToken) {
     throw new UnauthenticatedError('Authentication Invalid');
   }
 
-  try {
-    const { name, userId, role } = isTokenValid({ token });
-    req.user = { name, userId, role };
-  } catch {
+  // Підписаний refresh JWT працює, поки сесія є чинною в MongoDB.
+  const session = await Token.exists({
+    user: refresh.user.userId,
+    refreshToken: refresh.refreshToken,
+    isValid: true,
+  });
+
+  if (!session) {
     throw new UnauthenticatedError('Authentication Invalid');
   }
 
+  const user = await User.findById(refresh.user.userId);
+  if (!user?.isVerified) {
+    throw new UnauthenticatedError('Authentication Invalid');
+  }
+
+  req.user = createTokenUser(user);
+  // Під час поновлення залишаємо початковий строк дії refresh-cookie.
+  attachAccessCookieToResponse({ res, user: req.user });
   next();
 };
 

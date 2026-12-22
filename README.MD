@@ -26,7 +26,7 @@ require("react-scripts/scripts/start");
 - `DELETE /api/v1/auth/logout` видаляє cookie та завершує сесію React-клієнта. Після виходу `/api/v1/users/showMe` повертає `401`, а дашборд перенаправляє на головну.
 - [Демосторінка секції 14](http://localhost:5000/) показує результат входу й перевіряє сесію через `/api/v1/users/showMe`. Її кнопка Logout використовує `GET /api/v1/auth/logout`.
 
-Поточний прогрес у курсі зі скриншота — **345. Important Info**. Далі **346. Intro**, **347. Setup** і **348. Register Controller – Refactor**. Для вправ із підтвердженням email підготувати окрему тестову базу MongoDB.
+У **348. Register Controller – Refactor** модель `User` отримала поля `verificationToken`, `isVerified` і `verified`. Реєстрація повертає `201` із повідомленням і тимчасовим токеном для цього уроку. Cookie видається під час входу. Далі **349. Login Controller – Refactor**, де додамо перевірку `isVerified`. Перед цим для вправ із підтвердженням email підготувати окрему тестову базу MongoDB.
 
 #### Setup Basic Express Server
 
