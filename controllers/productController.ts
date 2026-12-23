@@ -1,5 +1,10 @@
 import type { Request, Response } from 'express';
-import type { CreateProductBody, UpdateProductBody } from '../types/product';
+import type {
+  CreateProductBody,
+  CreateProductParams,
+  CreateProductResponse,
+  UpdateProductBody,
+} from '../types/product';
 import type { AuthenticatedLocals } from '../types/authentication';
 
 import { StatusCodes } from 'http-status-codes';
@@ -16,8 +21,8 @@ const imageExtensions = new Map([
 ]);
 
 const createProduct = async (
-  req: Request<Record<string, never>, unknown, CreateProductBody>,
-  res: Response<unknown, AuthenticatedLocals>
+  req: Request<CreateProductParams, CreateProductResponse, CreateProductBody>,
+  res: Response<CreateProductResponse, AuthenticatedLocals>
 ) => {
   // ID автора беремо з перевіреної сесії.
   const product = await Product.create({

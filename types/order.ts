@@ -17,6 +17,13 @@ export type CreateOrderBody = {
   shippingFee: number;
 };
 
+export type CreateOrderParams = Record<string, never>;
+
+export type CreateOrderResponse = {
+  order: InstanceType<typeof Order>;
+  clientSecret: string;
+};
+
 export type UpdateOrderBody = {
   paymentIntentId: string;
 };

@@ -1,11 +1,22 @@
-const Review = require('../models/Review');
-const { Product } = require('../models/Product')
-const { StatusCodes } = require('http-status-codes');
-const CustomError = require('../errors');
-const { checkPermissions } = require('../utils');
+import type { Request, Response } from 'express';
+import type { AuthenticatedLocals } from '../types/authentication';
+import type {
+  CreateReviewBody,
+  CreateReviewParams,
+  CreateReviewResponse,
+  UpdateReviewBody,
+} from '../types/review';
 
+import { StatusCodes } from 'http-status-codes';
+import { Review } from '../models/Review';
+import { Product } from '../models/Product';
+import * as CustomError from '../errors';
+import { checkPermissions } from '../utils/checkPermissions';
 
-const createReview = async (req, res) => {
+const createReview = async (
+  req: Request<CreateReviewParams, CreateReviewResponse, CreateReviewBody>,
+  res: Response<CreateReviewResponse, AuthenticatedLocals>
+) => {
   const { product: productId } = req.body;
 
   const isValidProduct = await Product.findById(productId);
@@ -25,7 +36,7 @@ const createReview = async (req, res) => {
   res.status(StatusCodes.CREATED).json({ review });
 };
 
-const getAllReviews = async (req, res) => {
+const getAllReviews = async (_req: Request, res: Response) => {
   const reviews = await Review.find({}).populate({
     path: 'product',
     select: 'name company price',
@@ -37,7 +48,7 @@ const getAllReviews = async (req, res) => {
   });
 };
 
-const getSingleReview = async (req, res) => {
+const getSingleReview = async (req: Request<{ id: string }>, res: Response) => {
   const { id: reviewId } = req.params;
 
   const review = await Review.findById(reviewId);
@@ -51,7 +62,10 @@ const getSingleReview = async (req, res) => {
   res.status(StatusCodes.OK).json({ review });
 };
 
-const updateReview = async (req, res) => {
+const updateReview = async (
+  req: Request<{ id: string }, unknown, UpdateReviewBody>,
+  res: Response<unknown, AuthenticatedLocals>
+) => {
   const { id: reviewId } = req.params;
   const { rating, title, comment } = req.body;
 
@@ -65,9 +79,9 @@ const updateReview = async (req, res) => {
 
   checkPermissions(res.locals.user, review.user);
 
-  review.rating = rating;
-  review.title = title;
-  review.comment = comment;
+  if (rating !== undefined) review.rating = rating;
+  if (title !== undefined) review.title = title;
+  if (comment !== undefined) review.comment = comment;
 
   // save запускає перерахунок рейтингу після зміни відгуку.
   await review.save();
@@ -75,7 +89,10 @@ const updateReview = async (req, res) => {
   res.status(StatusCodes.OK).json({ review });
 };
 
-const deleteReview = async (req, res) => {
+const deleteReview = async (
+  req: Request<{ id: string }>,
+  res: Response<unknown, AuthenticatedLocals>
+) => {
   const { id: reviewId } = req.params;
 
   const review = await Review.findById(reviewId);
@@ -95,7 +112,7 @@ const deleteReview = async (req, res) => {
   });
 };
 
-const getSingleProductReviews = async (req, res) => {
+const getSingleProductReviews = async (req: Request<{ id: string }>, res: Response) => {
   const { id: productId } = req.params;
 
   const reviews = await Review.find({ product: productId });
@@ -106,11 +123,11 @@ const getSingleProductReviews = async (req, res) => {
   });
 };
 
-module.exports = {
+export {
   createReview,
   getAllReviews,
   getSingleReview,
   updateReview,
   deleteReview,
-  getSingleProductReviews
+  getSingleProductReviews,
 };

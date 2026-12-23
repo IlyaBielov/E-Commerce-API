@@ -1,6 +1,13 @@
 import type { Response, Request } from 'express';
 import type { AuthenticatedLocals } from '../types/authentication';
-import type { CreateOrderBody, OrderItem, OrderLocals, UpdateOrderBody } from '../types/order';
+import type {
+  CreateOrderBody,
+  CreateOrderParams,
+  CreateOrderResponse,
+  OrderItem,
+  OrderLocals,
+  UpdateOrderBody,
+} from '../types/order';
 
 import { StatusCodes } from 'http-status-codes';
 import * as CustomError from '../errors';
@@ -41,8 +48,8 @@ const getCurrentUserOrders = async (_req: Request, res: Response<unknown, Authen
 };
 
 const createOrder = async (
-  req: Request<Record<string, never>, unknown, CreateOrderBody>,
-  res: Response<unknown, AuthenticatedLocals>
+  req: Request<CreateOrderParams, CreateOrderResponse, CreateOrderBody>,
+  res: Response<CreateOrderResponse, AuthenticatedLocals>
 ) => {
   const { items: cartItems, tax, shippingFee } = req.body;
   const orderItems: OrderItem[] = [];

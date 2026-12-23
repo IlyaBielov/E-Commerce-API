@@ -18,8 +18,8 @@ An e-commerce REST API built with Node.js, Express, and MongoDB as part of the N
 
 - [Authentication controller](controllers/authController.js) covers registration, email verification, login, logout, and password reset.
 - [Authentication middleware](middleware/authentication.js) connects verified sessions to protected routes and enforces role permissions.
-- [Review model](models/Review.js) defines review constraints and recalculates product ratings.
-- [Order controller](controllers/orderController.js) handles totals, order ownership, and the simulated payment step.
+- [Review model](models/Review.ts) defines review constraints and recalculates product ratings.
+- [Order controller](controllers/orderController.ts) handles totals, order ownership, and the simulated payment step.
 
 I verified the authentication flow with an isolated MongoDB instance and tested password reset and sign-in in Chrome using the course’s React client. The client runs separately from this API.
 
@@ -297,7 +297,7 @@ require("react-scripts/scripts/start");
 
 #### Review Model
 
-- [x] create Review.js in models folder
+- [x] create Review.ts in models folder
 - [x] create Schema
 - [x] rating : {type:Number}
 - [x] title: {type:String}
@@ -309,10 +309,10 @@ require("react-scripts/scripts/start");
 
 #### Review Structure
 
-- [x] add reviewController file in controllers
+- [x] add `controllers/reviewController.ts`
 - [x] export (createReview, getAllReviews, getSingleReview, updateReview, deleteReview) functions
 - [x] res.send('function name')
-- [x] setup reviewRoutes file in routes
+- [x] set up `routes/reviewRoutes.ts`
 - [x] import all controllers
 - [x] only getAllReviews and getSingleReview accessible to public
 - [x] rest only to users (setup middleware)
@@ -323,9 +323,10 @@ require("react-scripts/scripts/start");
 #### Create Review
 
 - [x] check for product in the req.body
+- [x] validate the request body with Joi
 - [x] attach `res.locals.user.userId` to the new review
 - [x] create review
-- [x] don't test yet
+- [x] verify that a second review by the same user for the same product returns `400`
 
 #### Get All Reviews and Get Single Review
 
@@ -343,11 +344,11 @@ require("react-scripts/scripts/start");
 #### Update Review
 
 - [x] get id from req.params
-- [x] get {rating, title comment} from req.body
+- [x] validate that the request body contains at least one of `rating`, `title`, or `comment`
 - [x] check if review exists
 - [x] if no review, 404
 - [x] check permissions
-- [x] set review properties equal to rating, title, comment
+- [x] update only the review fields supplied in the request
 - [x] use await review.save()
 - [x] send back 200
 

@@ -16,5 +16,11 @@ export type CreateProductBody = {
   inventory?: number;
 };
 
+export type CreateProductParams = Record<string, never>;
+
+export type CreateProductResponse = {
+  product: InstanceType<typeof Product>;
+};
+
 // Partial дозволяє передати в PATCH лише поля, які потрібно змінити.
 export type UpdateProductBody = Partial<CreateProductBody>;

@@ -35,7 +35,7 @@ const connectDB = require('./db/connect');
 const authRouter = require('./routes/authRoutes');
 const userRouter = require('./routes/userRoutes');
 const { productRouter } = require('./routes/productRoutes');
-const reviewRouter = require('./routes/reviewRoutes');
+const { reviewRouter } = require('./routes/reviewRoutes');
 const { orderRouter } = require('./routes/orderRoutes');
 
 const notFoundMiddleware = require('./middleware/not-found');
