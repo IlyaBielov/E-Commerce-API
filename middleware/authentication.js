@@ -14,6 +14,7 @@ const authenticateUser = async (req, res, next) => {
   const access = readToken(accessToken, 'access');
   if (access?.user?.userId) {
     req.user = access.user;
+    res.locals.user = req.user; // Типізовані контролери беруть користувача звідси.
     return next();
   }
 
@@ -39,6 +40,7 @@ const authenticateUser = async (req, res, next) => {
   }
 
   req.user = createTokenUser(user);
+  res.locals.user = req.user; // Після refresh контролери отримують той самий формат.
   // Під час поновлення залишаємо початковий строк дії refresh-cookie.
   attachAccessCookieToResponse({ res, user: req.user });
   next();

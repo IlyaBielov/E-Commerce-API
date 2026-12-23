@@ -1,6 +1,7 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
+import { ORDER_STATUSES } from '../enums/orderStatuses';
 
-const SingleOrderItemSchema = new mongoose.Schema({
+export const SingleOrderItemSchema = new mongoose.Schema({
   name: {
     type: String,
     required: true,
@@ -45,7 +46,7 @@ const OrderSchema = new mongoose.Schema(
     orderItems: [SingleOrderItemSchema],
     status: {
       type: String,
-      enum: ['pending', 'failed', 'paid', 'delivered', 'canceled'],
+      enum: ORDER_STATUSES,
       default: 'pending',
     },
     user: {
@@ -64,4 +65,4 @@ const OrderSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports = mongoose.model('Order', OrderSchema);
+export const Order = mongoose.model('Order', OrderSchema);

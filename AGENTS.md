@@ -23,7 +23,7 @@ A completed reference implementation lives at `../final/` — consult it to see 
 
 ## Target architecture (`../final/`)
 
-- **app.js** — `trust proxy`, rateLimiter, helmet, cors, xss, mongoSanitize, `express.json()`, `cookieParser(JWT_SECRET)`, `express.static('./public')`, `fileUpload()`, five routers under `/api/v1/{auth,users,products,reviews,orders}`, notFound + errorHandler; `start()` awaits `connectDB(process.env.MONGO_URL)`. `morgan('tiny')` is used during development.
+- **app.ts** — `trust proxy`, rateLimiter, helmet, cors, xss, mongoSanitize, `express.json()`, `cookieParser(JWT_SECRET)`, `express.static('./public')`, `fileUpload()`, five routers under `/api/v1/{auth,users,products,reviews,orders}`, notFound + errorHandler; `start()` awaits `connectDB(process.env.MONGO_URL)`. `morgan('tiny')` is used during development.
 - **models/** — `User` (name, email unique + `validator.isEmail`, password hashed in `pre('save')` only if modified, role `admin|user`, `comparePassword`), `Product` (price in cents, enums for category/company, `user` ref, virtual `reviews`, cascade-delete reviews), `Review` (rating 1–5, compound unique index `{ product, user }`, static `calculateAverageRating` run from post hooks), `Order` (`orderItems` subdocuments, status enum, `clientSecret`, `paymentIntentId`).
 - **utils/** — `jwt.js` (`createJWT`, `isTokenValid`, `attachCookiesToResponse` → cookie `token`: httpOnly, signed, `secure` in production, 1 day), `createTokenUser` (`{ name, userId, role }`), `checkPermissions(requestUser, resourceUserId)` (admin or owner, else 403).
 - **middleware/authentication.js** — `authenticateUser` (reads `req.signedCookies.token`) and `authorizePermissions(...roles)`.
@@ -33,7 +33,7 @@ A completed reference implementation lives at `../final/` — consult it to see 
 
 ## Version differences vs the course
 
-Bumped: `mongoose` 9.12.1 (exact; course: 6), `jsonwebtoken` 9, `dotenv` 16, `express` 4.21, `nodemon` 3; scripts `start` = node, `dev` = nodemon; Node 22 (`engines`). The rest stays at the course's majors (`helmet` 4, `express-rate-limit` 5, `express-mongo-sanitize` 2, `express-fileupload` 1.x, `xss-clean`).
+Bumped: `mongoose` 9.12.2 (exact; course: 6), `jsonwebtoken` 9, `dotenv` 16, `express` 4.21. Node.js 26 is declared in `engines` and `.nvmrc`. The `start` script runs `node --import tsx app.ts`, and `dev` runs `tsx watch app.ts`; both resolve local modules without explicit extensions. The rest stays at the course's majors (`helmet` 4, `express-rate-limit` 5, `express-mongo-sanitize` 2, `express-fileupload` 1.x, `xss-clean`).
 
 **Mongoose 9 — code from the videos that will NOT work as shown:**
 - `document.remove()` is gone (removed in Mongoose 7). The course uses `await product.remove()` and `await review.remove()` → use `await doc.deleteOne()`.

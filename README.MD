@@ -2,7 +2,7 @@
 
 An e-commerce REST API built with Node.js, Express, and MongoDB as part of the Node.js and Express course. I built the backend for a product catalog, reviews, and orders, then extended it with email verification, cookie-based sessions, and password recovery.
 
-**Stack** · Node.js 22 · Express 4 · MongoDB · Mongoose 9 · JSON Web Tokens · bcrypt · Nodemailer
+**Stack** · Node.js 26 · Express 4 · MongoDB · Mongoose 9 · JSON Web Tokens · bcrypt · Nodemailer
 
 ## What the API does
 
@@ -37,6 +37,8 @@ SMTP_PASS=your-ethereal-password
 ```
 
 ```bash
+nvm install
+nvm use
 npm ci
 npm run dev
 ```
@@ -127,7 +129,7 @@ require("react-scripts/scripts/start");
 - [x] import all controllers
 - [x] setup three routes
 - [x] post('/register') post('/login') get('/logout')
-- [x] import authRoutes as authRouter in the app.js
+- [x] import authRoutes as authRouter in the app.ts
 - [x] setup app.use('/api/v1/auth', authRouter)
 
 #### Test Routes in Postman
@@ -180,7 +182,7 @@ require("react-scripts/scripts/start");
 - [x] setup userRoutes file
 - [x] import all controllers
 - [x] setup just one route - router.route('/').get(getAllUsers);
-- [x] import userRoutes as userRouter in the app.js
+- [x] import userRoutes as userRouter in the app.ts
 - [x] setup app.use('/api/v1/users', userRouter)
 
 #### GetAllUsers and GetSingleUser
@@ -268,7 +270,7 @@ require("react-scripts/scripts/start");
 - [x] rest only by admin (setup middlewares)
 - [x] typical setup
 - [x] router.route('/uploadImage').post(uploadImage)
-- [x] import productRoutes as productRouter in the app.js
+- [x] import productRoutes as productRouter in the app.ts
 - [x] setup app.use('/api/v1/products', productRouter)
 
 #### Product Routes in Postman
@@ -315,7 +317,7 @@ require("react-scripts/scripts/start");
 - [x] only getAllReviews and getSingleReview accessible to public
 - [x] rest only to users (setup middleware)
 - [x] typical REST setup
-- [x] import reviewRoutes as reviewRouter in the app.js
+- [x] import reviewRoutes as reviewRouter in the app.ts
 - [x] setup app.use('/api/v1/reviews', reviewRouter)
 
 #### Create Review
@@ -387,7 +389,7 @@ require("react-scripts/scripts/start");
 - [x] getAllOrders admin only
 - [x] typical REST setup
 - [x] router.route('/showAllMyOrders').get(getCurrentUserOrders)
-- [x] import orderRoutes as orderRouter in the app.js
+- [x] import orderRoutes as orderRouter in the app.ts
 - [x] setup app.use('/api/v1/orders', orderRouter)
 
 #### Order in Postman
@@ -434,8 +436,8 @@ require("react-scripts/scripts/start");
 
 [Адреса сервісу Render](https://node-course-e-commerce.onrender.com/)
 
-- [x] `start` runs `node app.js`; `dev` runs `nodemon app.js`
-- [x] Node 22 is declared in `package.json`
+- [x] `start` loads `tsx` with `node --import tsx app.ts`; `dev` runs `tsx watch app.ts`
+- [x] Node.js 26 is declared in `package.json` and `.nvmrc`
 - [x] `Procfile` starts the web process
 - [x] `app.set('trust proxy', 1)` is enabled for Render
 - [x] Deploy from the existing repository's `main` branch

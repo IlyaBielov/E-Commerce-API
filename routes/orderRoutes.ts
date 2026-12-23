@@ -1,31 +1,31 @@
-const express = require('express');
-const router = express.Router();
+import { Router } from 'express';
 
-const {
+import {
   authenticateUser,
   authorizePermissions,
-} = require('../middleware/authentication');
+} from '../middleware/authentication';
 
-const {
+import {
   getAllOrders,
   getSingleOrder,
   getCurrentUserOrders,
   createOrder,
   updateOrder,
-} = require('../controllers/orderController');
+} from '../controllers/orderController';
 
-router
+export const orderRouter = Router();
+
+orderRouter
   .route('/')
   .post(authenticateUser, createOrder)
   .get(authenticateUser, authorizePermissions('admin'), getAllOrders);
 
-router
+// Статичний шлях оголошуємо перед /:id, щоб він не спрацював як ID.
+orderRouter
   .route('/showAllMyOrders')
   .get(authenticateUser, getCurrentUserOrders);
 
-router
+orderRouter
   .route('/:id')
   .get(authenticateUser, getSingleOrder)
   .patch(authenticateUser, updateOrder);
-
-module.exports = router;

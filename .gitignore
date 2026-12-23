@@ -3,4 +3,4 @@
 .env.test
 .idea/
 
-/mockData/users.local.json
+/mock_data/users.local.json

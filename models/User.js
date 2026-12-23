@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const validator = require('validator');
 const bcrypt = require('bcryptjs');
+const { USER_ROLES } = require('../enums/userRoles');
 
 const UserSchema = new mongoose.Schema({
   name: {
@@ -26,7 +27,7 @@ const UserSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ['user', 'admin'],
+    enum: USER_ROLES,
     default: 'user', // Якщо роль не передали, користувач не отримує прав адміна
   },
   verificationToken: String,

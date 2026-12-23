@@ -6,7 +6,7 @@ const {
   readToken
 } = require('./jwt');
 const createTokenUser = require('./createTokenUser');
-const checkPermissions = require('./checkPermissions');
+const { checkPermissions } = require('./checkPermissions');
 
 
 module.exports = {

@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { PRODUCT_CATEGORIES, PRODUCT_COMPANIES } = require('../enums/productOptions');
 
 const ProductSchema = new mongoose.Schema(
   {
@@ -25,12 +26,12 @@ const ProductSchema = new mongoose.Schema(
     category: {
       type: String,
       required: true,
-      enum: ['office', 'kitchen', 'bedroom'],
+      enum: PRODUCT_CATEGORIES,
     },
     company: {
       type: String,
       required: true,
-      enum: ['ikea', 'liddy', 'marcos'],
+      enum: PRODUCT_COMPANIES,
     },
     colors: {
       type: [String],
