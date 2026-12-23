@@ -214,7 +214,7 @@ require("react-scripts/scripts/start");
 - [x] add authenticateUser middleware in the route
 - [x] check for oldPassword and newPassword in the body
 - [x] if one missing 400
-- [x] look for user with req.user.userId
+- [x] look for user with `res.locals.user.userId`
 - [x] check if oldPassword matches with user.comparePassword
 - [x] if no match 401
 - [x] if everything good set user.password equal to newPassword
@@ -241,7 +241,7 @@ require("react-scripts/scripts/start");
 
 #### Product Model
 
-- [x] create Product.js in models folder
+- [x] create Product.ts in models folder
 - [x] create Schema
 - [x] name : {type:String}
 - [x] price: {type:Number}
@@ -277,15 +277,15 @@ require("react-scripts/scripts/start");
 
 #### Create Product
 
-- [x] create user property on req.body and set it equal to userId (req.user)
-- [x] pass req.body into Product.create
+- [x] attach `res.locals.user.userId` to the new product
+- [x] validate the product body with Joi before calling `Product.create`
 - [x] send back the product
 
 #### Remaining Controllers (apart from uploadImage)
 
 - [x] getAllProducts
 - [x] getSingleProduct
-- [x] updateProduct
+- [x] validate the partial product update with Joi
 - [x] deleteProduct
 - [x] typical CRUD, utilize (task or job) project
 - [x] remember we check already for role 'admin'
@@ -323,7 +323,7 @@ require("react-scripts/scripts/start");
 #### Create Review
 
 - [x] check for product in the req.body
-- [x] attach user property (set it equal to req.user.userId) on to req.body
+- [x] attach `res.locals.user.userId` to the new review
 - [x] create review
 - [x] don't test yet
 
@@ -336,7 +336,7 @@ require("react-scripts/scripts/start");
 - [x] get id from req.params
 - [x] check if review exists
 - [x] if no review, 404
-- [x] check permissions (req.user, review.user)
+- [x] check permissions with `res.locals.user` and `review.user`
 - [x] use await review.deleteOne() (Mongoose 9)
 - [x] send back 200
 
@@ -405,7 +405,7 @@ require("react-scripts/scripts/start");
 
 #### Get Current User Orders
 
-- [x] find orders where user is equal to req.user.userId
+- [x] find orders where user is equal to `res.locals.user.userId`
 
 #### Update Order
 

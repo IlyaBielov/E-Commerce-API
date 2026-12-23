@@ -1,5 +1,5 @@
-const mongoose = require('mongoose');
-const { PRODUCT_CATEGORIES, PRODUCT_COMPANIES } = require('../enums/productOptions');
+import mongoose from 'mongoose';
+import { PRODUCT_CATEGORIES, PRODUCT_COMPANIES } from '../enums/productOptions';
 
 const ProductSchema = new mongoose.Schema(
   {
@@ -89,4 +89,4 @@ ProductSchema.pre(
   }
 );
 
-module.exports = mongoose.model('Product', ProductSchema);
+export const Product = mongoose.model('Product', ProductSchema);

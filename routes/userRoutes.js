@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { authenticateUser, authorizePermissions } = require('../middleware/authentication');
+const { USER_ROLES } = require('../enums/userRoles');
 
 const {
   getAllUsers,
@@ -12,7 +13,7 @@ const {
 
 router
   .route('/')
-  .get(authenticateUser, authorizePermissions('admin'), getAllUsers);
+  .get(authenticateUser, authorizePermissions(USER_ROLES.Admin), getAllUsers);
 
 router
   .route('/showMe')

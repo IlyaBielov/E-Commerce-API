@@ -1,4 +1,5 @@
 import { UnauthorizedError } from '../errors';
+import { USER_ROLES } from '../enums/userRoles';
 
 import type { Types } from 'mongoose';
 import type { TokenUser } from '../types/authentication';
@@ -8,7 +9,7 @@ export const checkPermissions = (
   requestUser: Pick<TokenUser, 'userId' | 'role'>,
   resourceUserId: Types.ObjectId
 ) => {
-  if (requestUser.role === 'admin') return;
+  if (requestUser.role === USER_ROLES.Admin) return;
 
   if (requestUser.userId === resourceUserId.toString()) return;
 

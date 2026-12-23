@@ -1,4 +1,4 @@
 import type { USER_ROLES } from '../enums/userRoles';
 
-// [number] бере об'єднання всіх значень зі списку ролей.
-export type UserRole = (typeof USER_ROLES)[number];
+// Беремо об'єднання значень ролей за всіма ключами об'єкта.
+export type UserRole = (typeof USER_ROLES)[keyof typeof USER_ROLES];

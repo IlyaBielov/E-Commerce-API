@@ -1,39 +1,34 @@
 const CustomError = require('../errors');
-const { isTokenValid } = require('../utils/jwt');
+const { readToken } = require('../utils/jwt');
 
 const authenticateUser = async (req, res, next) => {
   let token;
   // check header
   const authHeader = req.headers.authorization;
-  if (authHeader && authHeader.startsWith('Bearer')) {
+  if (authHeader?.startsWith('Bearer ')) {
     token = authHeader.split(' ')[1];
   }
   // check cookies
-  else if (req.cookies.token) {
+  else if (req.cookies?.token) {
     token = req.cookies.token;
   }
 
-  if (!token) {
+  const access = readToken(token, 'access');
+  if (!access?.user?.userId) {
     throw new CustomError.UnauthenticatedError('Authentication invalid');
   }
-  try {
-    const payload = isTokenValid(token);
 
-    // Attach the user and his permissions to the req object
-    req.user = {
-      userId: payload.user.userId,
-      role: payload.user.role,
-    };
-
-    next();
-  } catch (error) {
-    throw new CustomError.UnauthenticatedError('Authentication invalid');
-  }
+  res.locals.user = access.user;
+  next();
 };
 
 const authorizeRoles = (...roles) => {
-  return (req, res, next) => {
-    if (!roles.includes(req.user.role)) {
+  return (_req, res, next) => {
+    if (!res.locals.user) {
+      throw new CustomError.UnauthenticatedError('Authentication invalid');
+    }
+
+    if (!roles.includes(res.locals.user.role)) {
       throw new CustomError.UnauthorizedError(
         'Unauthorized to access this route'
       );

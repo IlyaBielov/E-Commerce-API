@@ -1,5 +1,5 @@
 const Review = require('../models/Review');
-const Product = require('../models/Product');
+const { Product } = require('../models/Product')
 const { StatusCodes } = require('http-status-codes');
 const CustomError = require('../errors');
 const { checkPermissions } = require('../utils');
@@ -17,9 +17,10 @@ const createReview = async (req, res) => {
   }
 
   // Автором стає користувач із перевіреного токена.
-  req.body.user = req.user.userId;
-
-  const review = await Review.create(req.body);
+  const review = await Review.create({
+    ...req.body,
+    user: res.locals.user.userId,
+  });
 
   res.status(StatusCodes.CREATED).json({ review });
 };
@@ -62,7 +63,7 @@ const updateReview = async (req, res) => {
     );
   }
 
-  checkPermissions(req.user, review.user);
+  checkPermissions(res.locals.user, review.user);
 
   review.rating = rating;
   review.title = title;
@@ -85,7 +86,7 @@ const deleteReview = async (req, res) => {
     );
   }
 
-  checkPermissions(req.user, review.user);
+  checkPermissions(res.locals.user, review.user);
 
   await review.deleteOne();
 

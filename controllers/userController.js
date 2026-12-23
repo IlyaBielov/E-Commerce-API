@@ -1,4 +1,5 @@
 const User = require('../models/User');
+const { USER_ROLES } = require('../enums/userRoles');
 const { StatusCodes } = require('http-status-codes');
 const CustomError = require('../errors');
 const { randomBytes } = require('node:crypto');
@@ -11,7 +12,7 @@ const {
 
 const getAllUsers = async (req, res) => {
   // Фільтр виключає адмінів зі списку, але не перевіряє права запитувача.
-  const users = await User.find({ role: 'user' });
+  const users = await User.find({ role: USER_ROLES.User });
 
   res.status(StatusCodes.OK).json({ users });
 };
@@ -25,13 +26,13 @@ const getSingleUser = async (req, res) => {
     );
   }
 
-  checkPermissions(req.user, user._id);
+  checkPermissions(res.locals.user, user._id);
 
   res.status(StatusCodes.OK).json({ user });
 };
 
-const showCurrentUser = (req, res) => {
-  res.status(StatusCodes.OK).json({ user: req.user });
+const showCurrentUser = (_req, res) => {
+  res.status(StatusCodes.OK).json({ user: res.locals.user });
 };
 
 
@@ -42,7 +43,7 @@ const updateUser = async (req, res) => {
     throw new CustomError.BadRequestError('Please provide all values');
   }
 
-  const user = await User.findById(req.user.userId);
+  const user = await User.findById(res.locals.user.userId);
 
   if (!user) {
     throw new CustomError.NotFoundError('User not found');
@@ -92,7 +93,7 @@ const updateUserPassword = async (req, res) => {
     );
   }
 
-  const user = await User.findById(req.user.userId).select('+password');
+  const user = await User.findById(res.locals.user.userId).select('+password');
 
   if (!user) {
     throw new CustomError.UnauthenticatedError('Invalid Credentials');

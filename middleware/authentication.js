@@ -13,8 +13,7 @@ const authenticateUser = async (req, res, next) => {
   // Чинний access JWT дає змогу пропустити запит до MongoDB.
   const access = readToken(accessToken, 'access');
   if (access?.user?.userId) {
-    req.user = access.user;
-    res.locals.user = req.user; // Типізовані контролери беруть користувача звідси.
+    res.locals.user = access.user; // Контролери читають користувача через locals.
     return next();
   }
 
@@ -39,15 +38,19 @@ const authenticateUser = async (req, res, next) => {
     throw new UnauthenticatedError('Authentication Invalid');
   }
 
-  req.user = createTokenUser(user);
-  res.locals.user = req.user; // Після refresh контролери отримують той самий формат.
+  res.locals.user = createTokenUser(user); // Після refresh формат користувача той самий.
   // Під час поновлення залишаємо початковий строк дії refresh-cookie.
-  attachAccessCookieToResponse({ res, user: req.user });
+  attachAccessCookieToResponse({ res, user: res.locals.user });
   next();
 };
 
-const authorizePermissions = (...roles) => (req, res, next) => {
-  if (!roles.includes(req.user.role)) {
+/** @param {...import('../types/user').UserRole} roles */
+const authorizePermissions = (...roles) => (_req, res, next) => {
+  if (!res.locals.user) {
+    throw new UnauthenticatedError('Authentication Invalid');
+  }
+
+  if (!roles.includes(res.locals.user.role)) {
     throw new UnauthorizedError(
       'Unauthorized to access this route'
     );

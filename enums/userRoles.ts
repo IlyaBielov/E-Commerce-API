@@ -1,2 +1,6 @@
-// as const зберігає точні значення елементів і робить кортеж readonly у TypeScript.
-export const USER_ROLES = ['user', 'admin'] as const;
+// as const зберігає строкові значення ролей як літеральні типи.
+// Ключ Admin зручний у коді, а значення 'admin' зберігається в БД.
+export const USER_ROLES = {
+  User: 'user',
+  Admin: 'admin',
+} as const;

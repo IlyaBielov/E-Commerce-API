@@ -1,32 +1,11 @@
 import type { Response, Request } from 'express';
 import type { AuthenticatedLocals } from '../types/authentication';
-import type { CartItem, CreateOrderBody, OrderItem, UpdateOrderBody } from '../types/order';
+import type { CreateOrderBody, OrderItem, OrderLocals, UpdateOrderBody } from '../types/order';
 
 import { StatusCodes } from 'http-status-codes';
-import Joi from 'joi';
 import * as CustomError from '../errors';
 import { Order } from '../models/Order';
-import Product from '../models/Product';
-import { checkPermissions } from '../utils/checkPermissions';
-
-// Joi перевіряє фактичний JSON. Суми передаємо цілими числами в центах.
-const createOrderSchema = Joi.object<CreateOrderBody>({
-  items: Joi.array()
-    .items(
-      Joi.object<CartItem>({
-        product: Joi.string().hex().length(24).required(),
-        amount: Joi.number().integer().positive().required(),
-      }).unknown(true)
-    )
-    .min(1)
-    .required(),
-  tax: Joi.number().integer().min(0).required(),
-  shippingFee: Joi.number().integer().min(0).required(),
-}).required();
-
-const updateOrderSchema = Joi.object<UpdateOrderBody>({
-  paymentIntentId: Joi.string().trim().min(1).required(),
-}).required();
+import { Product } from '../models/Product';
 
 // Заглушка для курсу, яка симулює відповідь платіжного сервісу.
 const fakeStripeAPI = async ({ amount }: { amount: number; currency: string }) => {
@@ -44,22 +23,10 @@ const getAllOrders = async (_req: Request, res: Response) => {
 };
 
 const getSingleOrder = async (
-  req: Request<{ id: string }>,
-  res: Response<unknown, AuthenticatedLocals>
+  _req: Request<{ id: string }>,
+  res: Response<unknown, OrderLocals>
 ) => {
-  const { id: orderId } = req.params;
-
-  const order = await Order.findById(orderId);
-
-  if (!order) {
-    throw new CustomError.NotFoundError(
-      `No order with id : ${orderId}`
-    );
-  }
-
-  checkPermissions(res.locals.user, order.user);
-
-  res.status(StatusCodes.OK).json({ order });
+  res.status(StatusCodes.OK).json({ order: res.locals.order });
 };
 
 const getCurrentUserOrders = async (_req: Request, res: Response<unknown, AuthenticatedLocals>) => {
@@ -74,17 +41,10 @@ const getCurrentUserOrders = async (_req: Request, res: Response<unknown, Authen
 };
 
 const createOrder = async (
-  req: Request<Record<string, never>, unknown, unknown>,
+  req: Request<Record<string, never>, unknown, CreateOrderBody>,
   res: Response<unknown, AuthenticatedLocals>
 ) => {
-  // Відхиляємо рядки на кшталт "100", щоб суми додавались як числа.
-  const { error, value } = createOrderSchema.validate(req.body, { convert: false });
-
-  if (error) {
-    throw new CustomError.BadRequestError(error.message);
-  }
-
-  const { items: cartItems, tax, shippingFee } = value;
+  const { items: cartItems, tax, shippingFee } = req.body;
   const orderItems: OrderItem[] = [];
   let subtotal = 0;
 
@@ -137,29 +97,13 @@ const createOrder = async (
 };
 
 const updateOrder = async (
-  req: Request<{ id: string }, unknown, unknown>,
-  res: Response<unknown, AuthenticatedLocals>
+  req: Request<{ id: string }, unknown, UpdateOrderBody>,
+  res: Response<unknown, OrderLocals>
 ) => {
-  const { id: orderId } = req.params;
-
-  const order = await Order.findById(orderId);
-
-  if (!order) {
-    throw new CustomError.NotFoundError(
-      `No order with id : ${orderId}`
-    );
-  }
-
-  checkPermissions(res.locals.user, order.user);
-
-  const { error, value } = updateOrderSchema.validate(req.body, { convert: false });
-
-  if (error) {
-    throw new CustomError.BadRequestError(error.message);
-  }
+  const { order } = res.locals;
 
   // У сценарії курсу переводимо замовлення в paid після перевірки вводу.
-  order.paymentIntentId = value.paymentIntentId;
+  order.paymentIntentId = req.body.paymentIntentId;
   order.status = 'paid';
 
   await order.save();

@@ -1,4 +1,5 @@
 const User = require('../models/User');
+const { USER_ROLES } = require('../enums/userRoles');
 const { StatusCodes } = require('http-status-codes');
 const CustomError = require('../errors');
 const { attachCookiesToResponse, createTokenUser, readToken } = require('../utils');
@@ -18,7 +19,7 @@ const register = async (req, res) => {
 
   if (!user) {
     const isFirstAccount = (await User.countDocuments({})) === 0;
-    const role = isFirstAccount ? 'admin' : 'user';
+    const role = isFirstAccount ? USER_ROLES.Admin : USER_ROLES.User;
     const verificationToken = randomBytes(40).toString('hex');
     try {
       user = await User.create({ name, email, password, role, verificationToken });

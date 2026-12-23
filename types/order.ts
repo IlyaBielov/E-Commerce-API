@@ -1,5 +1,6 @@
 import type { InferSchemaType } from 'mongoose';
-import type { SingleOrderItemSchema } from '../models/Order';
+import type { Order, SingleOrderItemSchema } from '../models/Order';
+import type { AuthenticatedLocals } from './authentication';
 
 // Виводимо поля позиції зі схеми до створення піддокумента Mongoose.
 export type OrderItem = InferSchemaType<typeof SingleOrderItemSchema>;
@@ -18,4 +19,8 @@ export type CreateOrderBody = {
 
 export type UpdateOrderBody = {
   paymentIntentId: string;
+};
+
+export type OrderLocals = AuthenticatedLocals & {
+  order: InstanceType<typeof Order>;
 };

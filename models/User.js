@@ -27,8 +27,8 @@ const UserSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: USER_ROLES,
-    default: 'user', // Якщо роль не передали, користувач не отримує прав адміна
+    enum: Object.values(USER_ROLES),
+    default: USER_ROLES.User, // Якщо роль не передали, користувач не отримує прав адміна
   },
   verificationToken: String,
   pendingEmail: {
