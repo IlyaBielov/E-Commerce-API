@@ -1,6 +1,11 @@
-const sendEmail = require('./sendEmail');
+import type { SMTPSentMessageInfo } from 'nodemailer';
+import { sendEmail } from './sendEmail';
 
-const sendResetPasswordEmail = ({ email, token, origin }) => {
+export const sendResetPasswordEmail = ({
+  email,
+  token,
+  origin,
+}: { email: string; token: string; origin: string | undefined }): Promise<SMTPSentMessageInfo> => {
   const link = new URL('/user/reset-password', origin);
   link.searchParams.set('token', token);
   link.searchParams.set('email', email);
@@ -13,5 +18,3 @@ const sendResetPasswordEmail = ({ email, token, origin }) => {
     html: `<p><a href="${href}">Reset your password</a>. This link expires in 10 minutes.</p>`,
   });
 };
-
-module.exports = sendResetPasswordEmail;

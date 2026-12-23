@@ -16,3 +16,29 @@ export type TokenUser = {
 export type AuthenticatedLocals = {
   user: TokenUser;
 };
+
+export type RegisterBody = {
+  name: string;
+  email: string;
+  password: string;
+};
+
+export type LoginBody = {
+  email: string;
+  password: string;
+};
+
+export type VerifyEmailBody = {
+  email: string;
+  verificationToken: string;
+};
+
+export type ForgotPasswordBody = {
+  email: string;
+};
+
+export type ResetPasswordBody = {
+  email: string;
+  token: string;
+  password: string;
+};

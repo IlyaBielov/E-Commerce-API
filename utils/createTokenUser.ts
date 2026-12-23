@@ -8,4 +8,4 @@ const createTokenUser = (user: TokenUserSource): TokenUser => {
   };
 };
 
-module.exports = createTokenUser;
+export { createTokenUser };

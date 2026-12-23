@@ -16,8 +16,8 @@ An e-commerce REST API built with Node.js, Express, and MongoDB as part of the N
 
 ### Where to look
 
-- [Authentication controller](controllers/authController.js) covers registration, email verification, login, logout, and password reset.
-- [Authentication middleware](middleware/authentication.js) connects verified sessions to protected routes and enforces role permissions.
+- [Authentication controller](controllers/authController.ts) covers registration, email verification, login, logout, and password reset.
+- [Authentication middleware](middleware/authentication.ts) connects verified sessions to protected routes and enforces role permissions.
 - [Review model](models/Review.ts) defines review constraints and recalculates product ratings.
 - [Order controller](controllers/orderController.ts) handles totals, order ownership, and the simulated payment step.
 
@@ -77,6 +77,10 @@ require("react-scripts/scripts/start");
 | `POST /api/v1/auth/forgot-password` | Приймає `email` і надсилає підтвердженому акаунту посилання на скидання. У MongoDB зберігається хеш токена зі строком дії 10 хвилин. |
 | `POST /api/v1/auth/reset-password` | Приймає `email`, `token` і `password`, змінює пароль і споживає токен. |
 
+Усі внутрішні модулі API перенесено на TypeScript. `routes/authRoutes.ts` підключає Joi-валідацію для всіх п’яти POST-маршрутів Auth. `utils/jwt.ts` типізує випуск і читання access- та refresh-токенів. Поштові утиліти використовують типи Nodemailer та іменовані експорти.
+
+Після змін перевіряй типи через `npm run typecheck` під Node.js 26. Наступний крок міграції описано у [плані TypeScript](TYPESCRIPT-PLAN.md).
+
 Для ручної перевірки зареєструй новий акаунт, відкрий лист у **Ethereal → Open Mailbox**, підтвердь адресу й увійди. Потім вийди, відкрий [Forgot Password](http://localhost:3000/forgot-password), перейди за посиланням із нового листа й увійди з новим паролем. Перше використання посилання змінює стан акаунта, повторне повертає помилку.
 
 ## Конспект секції 14. E-Commerce API
@@ -110,7 +114,7 @@ require("react-scripts/scripts/start");
 
 #### User Model
 
-- [x] create models folder and User.js file
+- [x] create models folder and User.ts file
 - [x] create schema with name,email, password (all type:String)
 - [x] export mongoose model
 
@@ -121,14 +125,14 @@ require("react-scripts/scripts/start");
 #### Auth Routes Structure
 
 - [x] create controllers folder
-- [x] add authController file
+- [x] add `controllers/authController.ts`
 - [x] export (register,login,logout) functions
 - [x] res.send('some string value')
 - [x] create routes folder
-- [x] setup authRoutes file
+- [x] set up `routes/authRoutes.ts`
 - [x] import all controllers
-- [x] setup three routes
-- [x] post('/register') post('/login') get('/logout')
+- [x] validate register, login, verify-email, forgot-password, and reset-password with Joi
+- [x] support `GET /logout` and `DELETE /logout`
 - [x] import authRoutes as authRouter in the app.ts
 - [x] setup app.use('/api/v1/auth', authRouter)
 
@@ -154,9 +158,9 @@ require("react-scripts/scripts/start");
 - [x] require 'jsonwebtoken' package
 - [x] create jwt - jwt.sign(payload,secret,options)
 - [x] verify jwt - jwt.verify(token,secret)
-- [x] add variables in .env JWT_SECRET=jwtSecret and JWT_LIFETIME=1d
+- [x] configure `JWT_SECRET` in `.env`
 - [x] restart the server !!!!
-- [x] refactor code, create jwt functions in utils
+- [x] export JWT helpers from `utils/jwt.ts`
 - [x] refactor cookie code
 - [x] setup func attachCookiesToResponse
 - [x] accept payload(res, tokenUser)
@@ -176,10 +180,10 @@ require("react-scripts/scripts/start");
 
 #### User Routes Structure
 
-- [x] add userController file
+- [x] add `controllers/userController.ts`
 - [x] export (getAllUsers,getSingleUser,showCurrentUser,updateUser,updateUserPassword) functions
 - [x] res.send('some string value')
-- [x] setup userRoutes file
+- [x] set up `routes/userRoutes.ts`
 - [x] import all controllers
 - [x] setup just one route - router.route('/').get(getAllUsers);
 - [x] import userRoutes as userRouter in the app.ts
@@ -205,14 +209,14 @@ require("react-scripts/scripts/start");
 
 #### ShowCurrentUser
 
-- [x] get user from req
+- [x] get the authenticated user from `res.locals.user`
 - [x] send response with user
 
 #### UpdateUserPassword
 
 - [x] almost identical to login user
 - [x] add authenticateUser middleware in the route
-- [x] check for oldPassword and newPassword in the body
+- [x] validate `oldPassword` and `newPassword` with Joi
 - [x] if one missing 400
 - [x] look for user with `res.locals.user.userId`
 - [x] check if oldPassword matches with user.comparePassword
@@ -224,18 +228,16 @@ require("react-scripts/scripts/start");
 
 - [x] create a file in utils (createTokenUser)
 - [x] setup a function that accepts user object and returns userToken object
-- [x] export as default
+- [x] export `createTokenUser` by name
 - [x] setup all the correct imports/exports and refactor existing code
 
-#### updateUser with User.findOneAndUpdate()
+#### Update User Profile
 
 - [x] add authenticateUser middleware in the route
-- [x] check for name and email in the body
-- [x] if one is missing, send 400 (optional)
-- [x] use findOneAndUpdate()
-- [x] create token user, attachCookiesToResponse and send back the tokenUser
-
-#### updateUser with user.save()
+- [x] validate `name` and `email` with Joi
+- [x] save profile changes with `user.save()`
+- [x] keep the current email active until the user confirms the new address
+- [x] refresh the access cookie and return the updated token user
 
 #### Setup and Apply checkPermissions()
 

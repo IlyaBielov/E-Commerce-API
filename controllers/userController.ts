@@ -1,23 +1,35 @@
-const User = require('../models/User');
-const { USER_ROLES } = require('../enums/userRoles');
-const { StatusCodes } = require('http-status-codes');
-const CustomError = require('../errors');
-const { randomBytes } = require('node:crypto');
-const sendVerificationEmail = require('../utils/sendVerificationEmail');
-const {
-  createTokenUser,
-  attachAccessCookieToResponse,
-  checkPermissions,
-} = require('../utils');
+import type { Request, Response } from 'express';
+import type {
+  AuthenticatedLocals,
+  TokenUser,
+} from '../types/authentication';
+import type {
+  UpdateUserBody,
+  UpdateUserParams,
+  UpdateUserPasswordBody,
+  UpdateUserPasswordResponse,
+  UpdateUserResponse,
+} from '../types/user';
 
-const getAllUsers = async (req, res) => {
+import { User } from '../models/User';
+import { USER_ROLES } from '../enums/userRoles';
+import { StatusCodes } from 'http-status-codes';
+import * as CustomError from '../errors';
+import { randomBytes } from 'node:crypto';
+import { attachAccessCookieToResponse, checkPermissions, createTokenUser } from '../utils';
+import { sendVerificationEmail } from '../utils/sendVerificationEmail';
+
+const getAllUsers = async (_req: Request, res: Response) => {
   // Фільтр виключає адмінів зі списку, але не перевіряє права запитувача.
   const users = await User.find({ role: USER_ROLES.User });
 
   res.status(StatusCodes.OK).json({ users });
 };
 
-const getSingleUser = async (req, res) => {
+const getSingleUser = async (
+  req: Request<{ id: string }>,
+  res: Response<unknown, AuthenticatedLocals>
+) => {
   const user = await User.findById(req.params.id);
 
   if (!user) {
@@ -31,12 +43,17 @@ const getSingleUser = async (req, res) => {
   res.status(StatusCodes.OK).json({ user });
 };
 
-const showCurrentUser = (_req, res) => {
+const showCurrentUser = (
+  _req: Request,
+  res: Response<{ user: TokenUser }, AuthenticatedLocals>
+) => {
   res.status(StatusCodes.OK).json({ user: res.locals.user });
 };
 
-
-const updateUser = async (req, res) => {
+const updateUser = async (
+  req: Request<UpdateUserParams, UpdateUserResponse, UpdateUserBody>,
+  res: Response<UpdateUserResponse, AuthenticatedLocals>
+) => {
   const { email, name } = req.body;
 
   if (typeof email !== 'string' || !email || !name) {
@@ -50,25 +67,26 @@ const updateUser = async (req, res) => {
   }
 
   // Поточний email діє, доки користувач не підтвердить новий.
-  const emailChanged = email !== user.email;
-  if (emailChanged) {
+  let verificationToken: string | undefined;
+  if (email !== user.email) {
     if (await User.exists({ email })) {
       throw new CustomError.BadRequestError('Email already exists');
     }
-    if (user.pendingEmail !== email || !user.verificationToken) {
-      user.pendingEmail = email;
-      user.verificationToken = randomBytes(40).toString('hex');
-    }
+    verificationToken = user.pendingEmail === email && user.verificationToken
+      ? user.verificationToken
+      : randomBytes(40).toString('hex');
+    user.pendingEmail = email;
+    user.verificationToken = verificationToken;
   }
 
   user.name = name;
 
   await user.save();
 
-  if (emailChanged) {
+  if (verificationToken) {
     await sendVerificationEmail({
       email,
-      verificationToken: user.verificationToken,
+      verificationToken,
       origin: process.env.FRONTEND_ORIGIN,
     });
   }
@@ -78,13 +96,16 @@ const updateUser = async (req, res) => {
   // Оновлюємо дані профілю в access JWT і зберігаємо чинну refresh-cookie.
   attachAccessCookieToResponse({ res, user: tokenUser });
 
-  const msg = emailChanged
+  const msg = verificationToken
     ? 'Check your new email to confirm the address change.'
     : undefined;
   res.status(StatusCodes.OK).json({ user: tokenUser, msg });
 };
 
-const updateUserPassword = async (req, res) => {
+const updateUserPassword = async (
+  req: Request<UpdateUserParams, UpdateUserPasswordResponse, UpdateUserPasswordBody>,
+  res: Response<UpdateUserPasswordResponse, AuthenticatedLocals>
+) => {
   const { oldPassword, newPassword } = req.body;
 
   if (!oldPassword || !newPassword) {
@@ -114,7 +135,7 @@ const updateUserPassword = async (req, res) => {
   });
 };
 
-module.exports = {
+export {
   getAllUsers,
   getSingleUser,
   showCurrentUser,

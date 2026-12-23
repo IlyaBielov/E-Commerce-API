@@ -1,20 +1,35 @@
-const User = require('../models/User');
-const { USER_ROLES } = require('../enums/userRoles');
-const { StatusCodes } = require('http-status-codes');
-const CustomError = require('../errors');
-const { attachCookiesToResponse, createTokenUser, readToken } = require('../utils');
-const { randomBytes, createHash } = require('node:crypto');
-const { isEmail } = require('validator');
-const sendVerificationEmail = require('../utils/sendVerificationEmail');
-const Token = require('../models/Token');
-const verificationTokenPattern = /^[a-f0-9]{80}$/;
-const sendResetPasswordEmail = require('../utils/sendResetPasswordEmail');
+import { randomBytes, createHash } from 'node:crypto';
+import type { Request, Response } from 'express';
+import { StatusCodes } from 'http-status-codes';
+import mongoose, { type Types } from 'mongoose';
+import { isEmail } from 'validator';
+import { USER_ROLES } from '../enums/userRoles';
+import * as CustomError from '../errors';
+import { Token } from '../models/Token';
+import { User } from '../models/User';
+import type {
+  ForgotPasswordBody,
+  LoginBody,
+  RegisterBody,
+  ResetPasswordBody,
+  VerifyEmailBody,
+} from '../types/authentication';
+import { attachCookiesToResponse, createTokenUser, readToken } from '../utils';
+import { sendResetPasswordEmail } from '../utils/sendResetPasswordEmail';
+import { sendVerificationEmail } from '../utils/sendVerificationEmail';
 
-const register = async (req, res) => {
-  // Роль визначає сервер, тому ігноруємо role з тіла запиту.
+const verificationTokenPattern = /^[a-f0-9]{80}$/;
+
+const hasVerificationToken = (token: string | null | undefined): token is string =>
+  typeof token === 'string' && verificationTokenPattern.test(token);
+
+const findUserWithPassword = (email: string) => User.findOne({ email }).select('+password');
+
+const register = async (req: Request<Record<string, never>, unknown, RegisterBody>, res: Response) => {
+  // Роль визначає сервер.
   const { name, email, password } = req.body;
 
-  let user = await User.findOne({ email }).select('+password');
+  let user = await findUserWithPassword(email);
   let status = StatusCodes.OK;
 
   if (!user) {
@@ -25,8 +40,8 @@ const register = async (req, res) => {
       user = await User.create({ name, email, password, role, verificationToken });
       status = StatusCodes.CREATED;
     } catch (error) {
-      if (error.code !== 11000) throw error;
-      user = await User.findOne({ email }).select('+password');
+      if (!(error instanceof Error) || !('code' in error) || error.code !== 11000) throw error;
+      user = await findUserWithPassword(email);
       if (!user) throw error;
     }
   }
@@ -41,23 +56,28 @@ const register = async (req, res) => {
       throw new CustomError.BadRequestError('Email already exists');
     }
 
-    if (!verificationTokenPattern.test(user.verificationToken)) {
+    if (!hasVerificationToken(user.verificationToken)) {
       const filter = { _id: user._id, isVerified: { $ne: true } };
       const updatedUser = await User.findOneAndUpdate(
         { ...filter, verificationToken: user.verificationToken ?? null },
         { $set: { verificationToken: randomBytes(40).toString('hex') } },
         { returnDocument: 'after' }
       );
-      user = updatedUser || await User.findOne(filter);
-      if (!user || !verificationTokenPattern.test(user.verificationToken)) {
+      user = updatedUser ?? await User.findOne(filter);
+      if (!user) {
         throw new CustomError.BadRequestError('Email already exists');
       }
     }
   }
 
+  const { verificationToken } = user;
+  if (!hasVerificationToken(verificationToken)) {
+    throw new CustomError.BadRequestError('Email already exists');
+  }
+
   await sendVerificationEmail({
     email: user.email,
-    verificationToken: user.verificationToken,
+    verificationToken,
     origin: process.env.FRONTEND_ORIGIN,
   });
 
@@ -68,7 +88,7 @@ const register = async (req, res) => {
   });
 };
 
-const getLoginToken = async (userId, req) => {
+const getLoginToken = async (userId: Types.ObjectId, req: Request) => {
   const existingToken = await Token.findOne({ user: userId }).sort({
     createdAt: -1,
     _id: -1,
@@ -90,14 +110,14 @@ const getLoginToken = async (userId, req) => {
       { upsert: true, returnDocument: 'after', runValidators: true }
     );
   } catch (error) {
-    if (error.code !== 11000) throw error;
+    if (!(error instanceof Error) || !('code' in error) || error.code !== 11000) throw error;
     const token = await Token.findById(userId);
     if (!token) throw error;
     return token;
   }
 };
 
-const login = async (req, res) => {
+const login = async (req: Request<Record<string, never>, unknown, LoginBody>, res: Response) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
@@ -107,7 +127,7 @@ const login = async (req, res) => {
   }
 
   // Для порівняння через bcrypt потрібен збережений хеш пароля.
-  const user = await User.findOne({ email }).select('+password');
+  const user = await findUserWithPassword(email);
 
   // Однакова помилка для обох випадків приховує, чи існує акаунт.
   if (!user) {
@@ -125,7 +145,7 @@ const login = async (req, res) => {
   }
 
   const token = await getLoginToken(user._id, req);
-  if (!token.isValid) {
+  if (!token?.isValid) {
     throw new CustomError.UnauthenticatedError('Invalid Credentials');
   }
 
@@ -136,11 +156,11 @@ const login = async (req, res) => {
   res.status(StatusCodes.OK).json({ user: tokenUser });
 };
 
-const logout = async (req, res) => {
+const logout = async (req: Request, res: Response) => {
   // Відкликаємо сесію за refresh-cookie, навіть якщо access-токен уже сплив.
-  const refresh = readToken(req.signedCookies.refreshToken, 'refresh');
+  const refresh = readToken(req.signedCookies?.refreshToken, 'refresh');
 
-  if (refresh?.user?.userId && refresh.refreshToken) {
+  if (refresh) {
     await Token.deleteOne({
       user: refresh.user.userId,
       refreshToken: refresh.refreshToken,
@@ -159,7 +179,7 @@ const logout = async (req, res) => {
   res.status(StatusCodes.OK).json({ msg: 'user logged out!' });
 };
 
-const verifyEmail = async (req, res) => {
+const verifyEmail = async (req: Request<Record<string, never>, unknown, VerifyEmailBody>, res: Response) => {
   const { email, verificationToken } = req.body;
 
   if (
@@ -192,7 +212,7 @@ const verifyEmail = async (req, res) => {
   res.status(StatusCodes.OK).json({ msg: 'Email verified' });
 };
 
-const forgotPassword = async (req, res) => {
+const forgotPassword = async (req: Request<Record<string, never>, unknown, ForgotPasswordBody>, res: Response) => {
   const { email } = req.body;
 
   if (typeof email !== 'string' || !isEmail(email)) {
@@ -216,8 +236,8 @@ const forgotPassword = async (req, res) => {
         token,
         origin: process.env.FRONTEND_ORIGIN,
       });
-    } catch (error) {
-      console.error('Password reset email failed:', error.code || error.name);
+    } catch {
+      // Не повідомляємо, чи існує акаунт, навіть якщо SMTP недоступний.
     }
   }
 
@@ -227,7 +247,7 @@ const forgotPassword = async (req, res) => {
   });
 };
 
-const resetPassword = async (req, res) => {
+const resetPassword = async (req: Request<Record<string, never>, unknown, ResetPasswordBody>, res: Response) => {
   const { email, token, password } = req.body;
 
   if (
@@ -265,7 +285,7 @@ const resetPassword = async (req, res) => {
   try {
     await user.save();
   } catch (error) {
-    if (error.name === 'DocumentNotFoundError') {
+    if (error instanceof mongoose.Error.DocumentNotFoundError) {
       throw new CustomError.BadRequestError('Invalid or expired password reset link.');
     }
     throw error;
@@ -274,4 +294,4 @@ const resetPassword = async (req, res) => {
   res.status(StatusCodes.OK).json({ msg: 'Password updated. You can now log in.' });
 };
 
-module.exports = { register, login, logout, verifyEmail, forgotPassword, resetPassword };
+export { register, login, logout, verifyEmail, forgotPassword, resetPassword };

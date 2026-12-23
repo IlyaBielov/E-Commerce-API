@@ -1,8 +1,13 @@
-const { StatusCodes } = require('http-status-codes');
-const { CustomAPIError } = require('../errors');
-const sendEmail = require('./sendEmail');
+import { StatusCodes } from 'http-status-codes';
+import type { SMTPSentMessageInfo } from 'nodemailer';
+import { CustomAPIError } from '../errors';
+import { sendEmail } from './sendEmail';
 
-const sendVerificationEmail = async ({ email, verificationToken, origin }) => {
+export const sendVerificationEmail = async ({
+  email,
+  verificationToken,
+  origin,
+}: { email: string; verificationToken: string; origin: string | undefined }): Promise<SMTPSentMessageInfo> => {
   try {
     const link = new URL('/user/verify-email', origin);
     link.searchParams.set('token', verificationToken);
@@ -17,10 +22,6 @@ const sendVerificationEmail = async ({ email, verificationToken, origin }) => {
     });
   } catch (cause) {
     const error = new CustomAPIError('Could not send verification email. Please try again.');
-    error.statusCode = StatusCodes.SERVICE_UNAVAILABLE;
-    error.cause = cause;
-    throw error;
+    throw Object.assign(error, { statusCode: StatusCodes.SERVICE_UNAVAILABLE, cause });
   }
 };
-
-module.exports = sendVerificationEmail;

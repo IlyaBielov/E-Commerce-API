@@ -1,7 +1,7 @@
-const mongoose = require('mongoose');
-const validator = require('validator');
-const bcrypt = require('bcryptjs');
-const { USER_ROLES } = require('../enums/userRoles');
+import mongoose from 'mongoose';
+import validator from 'validator';
+import bcrypt from 'bcryptjs';
+import { USER_ROLES } from '../enums/userRoles';
 
 const UserSchema = new mongoose.Schema({
   name: {
@@ -15,7 +15,7 @@ const UserSchema = new mongoose.Schema({
     required: [true, 'Please provide email'],
     unique: true, // Унікальний індекс MongoDB блокує дублікати під час запису
     validate: {
-      validator: validator.isEmail, // Mongoose викличе функцію під час валідації
+      validator: (email: string) => validator.isEmail(email), // Mongoose викличе функцію під час валідації
       message: 'Please provide valid email',
     },
   },
@@ -34,7 +34,7 @@ const UserSchema = new mongoose.Schema({
   pendingEmail: {
     type: String,
     validate: {
-      validator: validator.isEmail,
+      validator: (email: string) => validator.isEmail(email),
       message: 'Please provide valid email',
     },
   },
@@ -45,18 +45,26 @@ const UserSchema = new mongoose.Schema({
   verified: Date,
   passwordToken: { type: String, select: false },
   passwordTokenExpirationDate: Date,
+}, {
+  methods: {
+    async comparePassword(candidatePassword: string) {
+      // bcrypt бере сіль і параметри хешування зі збереженого хешу.
+      return bcrypt.compare(candidatePassword, this.password);
+    },
+  },
 });
 
 // Приховуємо хеші й токени у JSON навіть після явного вибору полів.
 UserSchema.set('toJSON', {
   versionKey: false,
-  transform(doc, ret) {
-    delete ret.password;
-    delete ret.verificationToken;
-    delete ret.pendingEmail;
-    delete ret.passwordToken
+  transform(_doc, ret) {
+    Reflect.deleteProperty(ret, 'password');
+    Reflect.deleteProperty(ret, 'verificationToken');
+    Reflect.deleteProperty(ret, 'pendingEmail');
+    Reflect.deleteProperty(ret, 'passwordToken');
   },
 });
+
 
 // Звичайна function дає Mongoose змогу прив’язати this до документа.
 UserSchema.pre('save', async function () {
@@ -67,11 +75,4 @@ UserSchema.pre('save', async function () {
   this.password = await bcrypt.hash(this.password, salt);
 });
 
-// bcrypt бере сіль і параметри хешування зі збереженого хешу.
-UserSchema.methods.comparePassword = async function (candidatePassword) {
-  const isMatch = await bcrypt.compare(candidatePassword, this.password);
-
-  return isMatch;
-};
-
-module.exports = mongoose.model('User', UserSchema);
+export const User = mongoose.model('User', UserSchema);

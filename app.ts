@@ -1,9 +1,15 @@
-require('dotenv').config(); // Завантажуємо .env до читання PORT і MONGO_URL
-require('express-async-errors'); // Передає помилки з async-обробників в errorHandler
+import 'dotenv/config'; // Завантажуємо .env до читання налаштувань роутерів і пошти
+import 'express-async-errors'; // Передає помилки з async-обробників в errorHandler
+import express from 'express';
+import cookieParser from 'cookie-parser';
 
-const express = require('express');
+import { authRouter } from './routes/authRoutes';
+import { orderRouter } from './routes/orderRoutes';
+import { productRouter } from './routes/productRoutes';
+import { reviewRouter } from './routes/reviewRoutes';
+import { userRouter } from './routes/userRoutes';
+
 const morgan = require('morgan');
-const cookieParser = require('cookie-parser');
 const fileUpload = require('express-fileupload');
 
 const rateLimit = require('express-rate-limit');
@@ -11,6 +17,11 @@ const helmet = require('helmet');
 const xss = require('xss-clean');
 const mongoSanitize = require('express-mongo-sanitize');
 const cors = require('cors');
+
+import { errorHandlerMiddleware } from './middleware/error-handler';
+const notFoundMiddleware = require('./middleware/not-found');
+
+const connectDB = require('./db/connect');
 
 const app = express();
 
@@ -30,20 +41,9 @@ app.use(mongoSanitize());
 
 const port = process.env.PORT || 5000;
 
-const connectDB = require('./db/connect');
-
-const authRouter = require('./routes/authRoutes');
-const userRouter = require('./routes/userRoutes');
-const { productRouter } = require('./routes/productRoutes');
-const { reviewRouter } = require('./routes/reviewRoutes');
-const { orderRouter } = require('./routes/orderRoutes');
-
-const notFoundMiddleware = require('./middleware/not-found');
-const errorHandlerMiddleware = require('./middleware/error-handler');
-
 app.use(morgan('tiny')); // Логуємо запити, навіть якщо розбір JSON завершиться помилкою
 app.use(express.json()); // Розбирає JSON у req.body до виклику маршруту
-// Після перевірки підпису cookie доступна в req.signedCookies.token.
+// Після перевірки підпису accessToken і refreshToken доступні в req.signedCookies.
 app.use(cookieParser(process.env.JWT_SECRET));
 
 app.use(express.static(require('path').join(__dirname, 'public')));
@@ -59,7 +59,6 @@ app.use('/api/v1/users', userRouter);
 app.use('/api/v1/products', productRouter);
 app.use('/api/v1/reviews', reviewRouter);
 app.use('/api/v1/orders', orderRouter);
-
 
 // Якщо жоден маршрут не відповів, повертаємо 404.
 app.use(notFoundMiddleware);
