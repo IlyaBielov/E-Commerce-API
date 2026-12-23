@@ -77,9 +77,9 @@ require("react-scripts/scripts/start");
 | `POST /api/v1/auth/forgot-password` | Приймає `email` і надсилає підтвердженому акаунту посилання на скидання. У MongoDB зберігається хеш токена зі строком дії 10 хвилин. |
 | `POST /api/v1/auth/reset-password` | Приймає `email`, `token` і `password`, змінює пароль і споживає токен. |
 
-Усі внутрішні модулі API перенесено на TypeScript. `routes/authRoutes.ts` підключає Joi-валідацію для всіх п’яти POST-маршрутів Auth. `utils/jwt.ts` типізує випуск і читання access- та refresh-токенів. Поштові утиліти використовують типи Nodemailer та іменовані експорти.
+Усі внутрішні модулі API перенесено на TypeScript: моделі, контролери, маршрути, middleware, помилки, підключення MongoDB та утиліти. `routes/authRoutes.ts` підключає Joi-валідацію для всіх п’яти POST-маршрутів Auth. JWT і поштові утиліти мають іменовані експорти та типи бібліотек.
 
-Після змін перевіряй типи через `npm run typecheck` під Node.js 26. Наступний крок міграції описано у [плані TypeScript](TYPESCRIPT-PLAN.md).
+Перевірка типів: `npm run typecheck` під Node.js 26. Подальші навчальні кроки описано у [плані TypeScript](TYPESCRIPT-PLAN.md).
 
 Для ручної перевірки зареєструй новий акаунт, відкрий лист у **Ethereal → Open Mailbox**, підтвердь адресу й увійди. Потім вийди, відкрий [Forgot Password](http://localhost:3000/forgot-password), перейди за посиланням із нового листа й увійди з новим паролем. Перше використання посилання змінює стан акаунта, повторне повертає помилку.
 
