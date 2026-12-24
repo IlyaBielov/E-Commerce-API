@@ -21,3 +21,11 @@ jobs:
       - run: npm run typecheck
       - name: Run unit and integration tests with coverage
         run: npm test -- --coverage --runInBand
+      - run: npm run build
+      - name: Check compiled app with production dependencies
+        env:
+          NODE_ENV: production
+        run: |
+          npm prune --omit=dev --no-audit --no-fund
+          node --check dist/app.js
+          node -e "require('./dist/createApp.js').createApp()"

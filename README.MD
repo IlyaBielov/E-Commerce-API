@@ -64,6 +64,23 @@ npm run dev
 
 API працює на [localhost:5000](http://localhost:5000/). На головній є проста демоформа входу та кнопка перевірки сесії.
 
+## Продакшен-збірка
+
+З кореня проєкту на Node.js 26 виконай команди в окремому каталозі деплою.
+
+```bash
+npm ci --include=dev
+npm run build
+npm prune --omit=dev
+NODE_ENV=production npm start
+```
+
+`npm run build` очищає `dist/` і компілює `app.ts` та його залежності за [tsconfig.build.json](tsconfig.build.json). Помилка TypeScript зупиняє збірку. Після зміни коду повтори збірку перед `npm start`. Для розробки залишай devDependencies і запускай `npm run dev`.
+
+Для запуску потрібні `dist/`, `public/`, `package.json`, `package-lock.json` і продакшен-залежності. Якщо переносиш збірку на інший сервер, встанови там залежності через `npm ci --omit=dev`. Задай змінні середовища з розділу вище через налаштування сервісу. Для захищених cookies потрібен HTTPS.
+
+Статика та завантажені зображення залишаються в `public/` поза збіркою. Процесу потрібен запис у `public/uploads/`. Для збереження нових файлів між деплоями використовуй постійний диск або зовнішнє сховище.
+
 ## React-клієнт секції 15
 
 Якщо бекенд відкритий у `10-e-commerce-api/starter` усередині повного репозиторію курсу, React-клієнт є в сусідній секції. В іншому терміналі, з папки бекенду:
@@ -458,7 +475,8 @@ require("react-scripts/scripts/start");
 
 [Адреса сервісу Render](https://node-course-e-commerce.onrender.com/)
 
-- [x] `start` loads `tsx` with `node --import tsx app.ts`; `dev` runs `tsx watch app.ts`
+- [x] `npm start` runs `node dist/app.js`, and `npm run dev` runs `tsx watch app.ts`.
+- [ ] Set the Render build command to `npm ci --include=dev && npm run build && npm prune --omit=dev` and the start command to `npm start`. Set `NODE_ENV=production`.
 - [x] Node.js 26 is declared in `package.json` and `.nvmrc`
 - [x] `Procfile` starts the web process
 - [x] `app.set('trust proxy', 1)` is enabled for Render

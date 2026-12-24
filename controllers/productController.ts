@@ -116,7 +116,7 @@ const uploadImage = async (req: Request, res: Response<{ image: string }>) => {
   }
 
   const fileName = `${randomUUID()}${extension}`;
-  const imagePath = path.join(__dirname, '../public/uploads', fileName);
+  const imagePath = path.join(process.cwd(), 'public/uploads', fileName);
 
   await productImage.mv(imagePath);
 

@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "allowJs": false,
+    "noEmit": false,
+    "noEmitOnError": true,
+    "module": "Node16",
+    "target": "ES2024",
+    "rootDir": ".",
+    "outDir": "dist"
+  },
+  "include": ["app.ts", "types/**/*.d.ts"]
+}

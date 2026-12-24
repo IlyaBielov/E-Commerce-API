@@ -4,5 +4,6 @@
     "checkJs": false,
     "types": ["node"],
     "noEmit": true
-  }
+  },
+  "exclude": ["dist", "coverage", "node_modules"]
 }

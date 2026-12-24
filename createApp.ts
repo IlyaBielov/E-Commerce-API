@@ -41,7 +41,7 @@ export function createApp() {
   // Після перевірки підпису accessToken і refreshToken доступні в req.signedCookies.
   app.use(cookieParser(process.env.JWT_SECRET));
 
-  app.use(express.static(join(__dirname, 'public')));
+  app.use(express.static(join(process.cwd(), 'public')));
 
   // Відхиляємо файли понад 1 МіБ до виклику контролера.
   app.use(fileUpload({
