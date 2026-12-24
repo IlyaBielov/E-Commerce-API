@@ -13,12 +13,7 @@ import { StatusCodes } from 'http-status-codes';
 import * as CustomError from '../errors';
 import { Order } from '../models/Order';
 import { Product } from '../models/Product';
-
-// Заглушка для курсу, яка симулює відповідь платіжного сервісу.
-const fakeStripeAPI = async ({ amount }: { amount: number; currency: string }) => {
-  const client_secret = 'someRandomValue';
-  return { client_secret, amount };
-};
+import { fakeStripeAPI } from '../utils/fakeStripeAPI';
 
 const getAllOrders = async (_req: Request, res: Response) => {
   const orders = await Order.find({});

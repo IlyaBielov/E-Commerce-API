@@ -4,3 +4,5 @@
 .idea/
 
 /mock_data/users.local.json
+
+/coverage/

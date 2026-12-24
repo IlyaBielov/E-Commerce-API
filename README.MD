@@ -1,5 +1,7 @@
 # E-Commerce API
 
+[![API tests](https://github.com/IlyaBielov/E-Commerce-API/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/IlyaBielov/E-Commerce-API/actions/workflows/tests.yml)
+
 An e-commerce REST API built with Node.js, Express, and MongoDB as part of the Node.js and Express course. I built the backend for a product catalog, reviews, and orders, then extended it with email verification, cookie-based sessions, and password recovery.
 
 **Stack** · Node.js 26 · Express 4 · MongoDB · Mongoose 9 · JSON Web Tokens · bcrypt · Nodemailer
@@ -22,6 +24,23 @@ An e-commerce REST API built with Node.js, Express, and MongoDB as part of the N
 - [Order controller](controllers/orderController.ts) handles totals, order ownership, and the simulated payment step.
 
 I verified the authentication flow with an isolated MongoDB instance and tested password reset and sign-in in Chrome using the course’s React client. The client runs separately from this API.
+
+## Automated tests
+
+[GitHub Actions](.github/workflows/tests.yml) runs TypeScript checks and the full Jest suite on every push. [Jest](jest.config.cjs) requires **100% coverage** for statements, branches, functions, and lines across the configured API source files. The coverage run fails if any metric drops below that threshold.
+
+Use Node.js 26 from `.nvmrc` and run `npm ci` once after cloning. Tests supply their own configuration. You can run them without a local `.env`, a running API, or credentials for Atlas and SMTP.
+
+| Command | What it checks |
+| --- | --- |
+| `npm run typecheck` | TypeScript types in the API and tests |
+| `npm run test:unit` | Isolated tests without a MongoDB server |
+| `npm run test:integration` | All five API routers via Supertest and a temporary MongoDB instance |
+| `npm test` | All tests |
+| `npm test -- --coverage` | All tests, coverage thresholds, and a local HTML report at `coverage/index.html` |
+| `npm run test:watch` | Rerun tests while editing |
+
+The [integration suite](tests/integration/api.test.ts) checks session renewal, concurrent password resets, review aggregation, and server-side order totals. It keeps email in memory and uses simulated payments. MongoDB runs on a temporary local port. The first run may download a MongoDB binary if no local binary is available. See the [testing guide](tests/README.md) for setup options and examples of test doubles.
 
 ## Локальний запуск API
 
