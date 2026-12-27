@@ -1,5 +1,6 @@
 module.exports = {
   testEnvironment: 'node',
+  setupFiles: ['<rootDir>/tests/setupEnv.ts'],
   coverageThreshold: {
     global: {
       statements: 100,
@@ -9,7 +10,7 @@ module.exports = {
     },
   },
   coverageReporters: ['html', 'lcov', 'text', 'json', 'json-summary', 'clover'],
-  collectCoverageFrom: ['app.ts', 'createApp.ts', '{controllers,db,enums,errors,middleware,models,routes,utils,validators}/**/*.ts'],
+  collectCoverageFrom: ['src/**/*.ts', '!src/**/*.d.ts'],
   transform: {
     '^.+\\.ts$': ['@swc/jest', { jsc: { parser: { syntax: 'typescript' } } }],
   },

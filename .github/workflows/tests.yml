@@ -18,6 +18,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run format:check
       - run: npm run typecheck
       - name: Run unit and integration tests with coverage
         run: npm test -- --coverage --runInBand
@@ -25,7 +27,12 @@ jobs:
       - name: Check compiled app with production dependencies
         env:
           NODE_ENV: production
+          MONGO_URL: mongodb://127.0.0.1:27017/ci
+          JWT_SECRET: ci-smoke-test-only
+          FRONTEND_ORIGIN: https://shop.example.com
+          SMTP_USER: ci@example.com
+          SMTP_PASS: ci-smoke-test-only
         run: |
           npm prune --omit=dev --no-audit --no-fund
-          node --check dist/app.js
-          node -e "require('./dist/createApp.js').createApp()"
+          node --check dist/server.js
+          node -e "require('./dist/app.js').createApp()"

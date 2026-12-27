@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Як працює наш E-Commerce API</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142c41;background:#e8eff1;font:16px/1.48 "Noto Sans",sans-serif}main{max-width:800px;margin:auto}section{padding:46px 52px;background:white;margin:22px 0;border-top:7px solid #08796d}header,small{font-weight:700;color:#08796d;letter-spacing:1.4px;font-size:13px}header{display:flex;justify-content:space-between}h1,h2{font-size:35px;line-height:1.16;letter-spacing:-1px;margin:22px 0 16px}h3{font-size:19px;margin:22px 0 5px}p{margin:6px 0 14px}a{color:#08665e}nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:24px}code,pre{font: .89em/1.55 "DejaVu Sans Mono",monospace}code{color:#075e65;overflow-wrap:anywhere}pre{background:#142c41;color:#ddfaf4;border-radius:12px;padding:15px 18px;overflow:auto}aside,figure{margin:20px 0;padding:18px 20px;border-radius:15px;background:#e4f6f1}aside{background:#fff0dc}figure{text-align:center}figcaption{font-size:14px;margin-top:12px} .flow,.grid{display:flex;align-items:center;justify-content:space-between;gap:8px}.flow b,.grid div{background:white;border-radius:9px;padding:10px;flex:1}.flow{color:#07675f;font-size:15px}.grid{align-items:stretch;text-align:left}.grid b{display:block;color:#07675f}article{display:grid;grid-template-columns:155px 1fr;border-top:1px solid #d4e2e4;padding:12px 0;gap:12px}article b{color:#07675f}svg{display:block;width:100%}strong{color:#074f50} .step{display:grid;grid-template-columns:36px 1fr;gap:13px;margin:15px 0}.step i{font-style:normal;font-weight:bold;border-radius:50%;background:#08796d;color:white;height:36px;text-align:center;line-height:36px}.step p{margin:2px 0}footer{font-size:14px;margin-top:20px;color:#496075}
+@media screen and (max-width:630px){section{margin:0 0 8px;padding:26px 18px}article{grid-template-columns:1fr;gap:4px}.flow,.grid{flex-direction:column}.flow span{transform:rotate(90deg)}.flow b{width:100%}h1,h2{font-size:29px}figure{padding:12px}pre{font-size:13px}}
+@page{size:A4;margin:0}@media print{body{font-size:15px;line-height:1.41;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}section{margin:0;break-before:page;padding:46px}section:first-child{break-before:auto}#feature{padding:32px 46px}#feature pre{padding:9px 14px;margin:8px 0;line-height:1.32}#feature figure{margin:14px 0;padding:12px}#feature h3{margin-top:12px}h3{margin-top:17px}pre{font-size:12.6px;white-space:pre-wrap}a{text-decoration:none}}
+</style>
+<main>
+<section id="start"><header>E-COMMERCE API <span>01 / 07</span></header>
+<h1>Як працює наш інтернет-магазин</h1>
+<p>Ти натискаєш «Оформити замовлення». Звідки магазин знає, хто ти, скільки коштує товар і чи залишилося дві штуки на складі? За ці рішення відповідає наш сервер. Клієнт спілкується з ним через <strong>REST API</strong> — набір HTTP-маршрутів.</p>
+<figure>
+<svg viewBox="0 0 640 154" role="img" aria-label="Клієнт передає кошик серверу, сервер працює з MongoDB і повертає відповідь клієнту">
+<g stroke="#163c50" stroke-width="3" fill="white" stroke-linejoin="round">
+<rect x="14" y="18" width="118" height="85" rx="9"/><path d="M14 36H132M72 103v11m-24 0h48M44 49h10l9 29h33l7-22H57" fill="none"/><circle cx="67" cy="87" r="3"/><circle cx="92" cy="87" r="3"/>
+<path d="M154 52h86l-9-8m9 8-9 8M240 86h-86l9-8m-9 8 9 8M400 52h86l-9-8m9 8-9 8M486 86h-86l9-8m-9 8 9 8" fill="none"/>
+<rect x="263" y="20" width="114" height="41" rx="8" fill="#0b8073"/><rect x="263" y="67" width="114" height="41" rx="8" fill="#0b8073"/><path d="M278 41h42m-42 47h42" stroke="white"/><circle cx="357" cy="41" r="6" fill="#ffc26a"/><circle cx="357" cy="88" r="6" fill="#ffc26a"/>
+<path d="M513 33v62a53 16 0 0 0 106 0V33" fill="#ffc26a"/><ellipse cx="566" cy="33" rx="53" ry="16" fill="#ffe4b5"/><path d="M513 63a53 16 0 0 0 106 0" fill="none"/></g>
+<g text-anchor="middle" font-size="16" font-weight="bold" fill="#142c41"><text x="73" y="143">Клієнт</text><text x="320" y="143">Express API</text><text x="566" y="143">MongoDB</text><text x="197" y="36">Кошик</text><text x="197" y="111">JSON</text><text x="443" y="36">Запит</text><text x="443" y="111">Дані</text></g></svg>
+</figure>
+<h3>Один сервер, п’ять модулів</h3>
+<p>Це <strong>модульний моноліт</strong>. Увесь API запускається як один застосунок. У <code>src/modules/</code> код згруповано за завданнями магазину. Кожна папка відповідає за свою частину роботи.</p>
+<article><b>auth</b><div>Реєстрація, підтвердження пошти, вхід, вихід і відновлення пароля.</div></article>
+<article><b>users</b><div>Профіль покупця, зміна даних та пароля.</div></article>
+<article><b>products</b><div>Каталог, зображення, ціни та залишки товарів.</div></article>
+<article><b>reviews</b><div>Відгуки покупців і перерахунок рейтингу товару.</div></article>
+<article><b>orders</b><div>Оформлення замовлень, розрахунок суми й перегляд покупок.</div></article>
+<p>Спільні інструменти лежать у <code>src/shared/</code>. Наприклад, перевірку прав власника використовують і для замовлень, і для відгуків.</p>
+<nav><a href="#request">02 Запит</a><a href="#cart">03 Кошик</a><a href="#patterns">04 Патерни</a><a href="#stack">05 Технології</a><a href="#feature">06 Нова фіча</a><a href="#domain">07 Сутності й тести</a></nav>
+</section>
+<section id="request"><header>ШЛЯХ ЗАПИТУ <span>02 / 07</span></header>
+<h2>Що відбувається після натискання кнопки</h2>
+<p>Клієнт надсилає <code>POST /api/v1/orders</code>. Метод <code>POST</code> тут означає «створити», а адреса вказує на замовлення. У тілі запиту є кошик із двома одиницями одного товару.</p>
+<pre>{ "items": [
+  { "product": "507f1f77bcf86cd799439011", "amount": 2 }
+] }</pre>
+<figure><div class="flow"><b>Маршрут</b><span>→</span><b>Перевірки</b><span>→</span><b>Контролер</b><span>→</span><b>Сервіс</b><span>→</span><b>Репозиторій</b></div><figcaption>Кожен крок відповідає на окреме запитання.</figcaption></figure>
+<div class="step"><i>1</i><div><b>Куди передати запит?</b><p><code>src/app.ts</code> підключає роутер за адресою <code>/api/v1/orders</code>. У <code>order.routes.ts</code> Express обирає обробники для <code>POST /</code>.</p></div></div>
+<div class="step"><i>2</i><div><b>Хто купує?</b><p><code>authenticateUser</code> читає підписані cookie, перевіряє токен, сесію і користувача в базі. Дані покупця зберігає в <code>res.locals.user</code> на час цього запиту. Якщо сесія недійсна, клієнт отримує <strong>401</strong>.</p></div></div>
+<div class="step"><i>3</i><div><b>Чи коректний кошик?</b><p><code>validateBody(createOrderSchema)</code> перевіряє тіло за схемою з <code>order.dto.ts</code>. Порожній кошик або кількість 0 дають <strong>400</strong>. До сервісу потрапляють лише ID товарів та кількості.</p></div></div>
+<div class="step"><i>4</i><div><b>Хто виконує розрахунки?</b><p>Контролер у <code>order.controller.ts</code> передає кошик і ID покупця у <code>orderService.createOrder</code>. Сервіс залучає модуль товарів, рахує суму й зберігає замовлення через <code>tx.orders.create</code>.</p></div></div>
+<div class="step"><i>5</i><div><b>Що побачить клієнт?</b><p>Контролер повертає <strong>201 Created</strong> і JSON з полями <code>order</code> та <code>clientSecret</code>. Якщо виникла помилка, спільний обробник формує відповідь із кодом статусу та повідомленням.</p></div></div>
+<aside><b>Як читати код.</b> Відкрий <code>src/modules/orders/order.routes.ts</code> і пройди зліва направо по функціях усередині <code>.post(...)</code>. Це фактичний порядок їх виконання.</aside>
+</section>
+<section id="cart"><header>БІЗНЕС-ЛОГІКА <span>03 / 07</span></header>
+<h2>Звідки береться сума в чеку</h2>
+<p>Уявімо, що покупець двічі додав у кошик ту саму чашку. Сервіс об’єднає обидва записи за ID. Навіть якщо клієнт надішле власну ціну, сервер візьме ціну з каталогу MongoDB.</p>
+<figure><div class="flow"><b>1 чашка</b><span>+</span><b>1 чашка</b><span>→</span><b>2 × 1 250 ¢</b></div>
+<figcaption>Приклад із податком 8% та платною доставкою за 100 центів.</figcaption>
+<div style="max-width:410px;margin:16px auto 0;background:white;padding:18px;text-align:left;border-radius:10px">
+<div>Товари <b style="float:right">2 500 ¢</b></div>
+<div>Податок <b style="float:right">200 ¢</b></div>
+<div>Доставка <b style="float:right">100 ¢</b></div>
+<div style="border-top:2px dashed #acc5c3;margin-top:10px;padding-top:10px"><strong>Разом <span style="float:right">2 800 ¢ · $28.00</span></strong></div></div></figure>
+<p>Ціни зберігаються в цілих центах. Сервіс округлює податок один раз для всього кошика. Якщо кожна позиція має <code>freeShipping: true</code>, доставка коштує 0.</p>
+<h3>Що буде, якщо залишилася одна чашка?</h3>
+<p>Сервіс товарів викликає <code>products.findByIds</code>, щоб завантажити товари одним запитом. Метод <code>decrementStock</code> перевіряє залишки під час списання. Списання і створення замовлення входять до однієї <strong>транзакції</strong> — база зберігає всі ці зміни разом або скасовує їх.</p>
+<figure><div class="grid"><div><b>Є дві чашки → 201</b>Залишок зменшується на дві. У базі з’являється замовлення зі статусом <code>pending</code>.</div><div><b>Є одна чашка → 409</b>Замовлення не створюється. Навіть якщо вже списали товар з іншої позиції, база поверне його на склад.</div></div></figure>
+<aside><b>Межа навчального прикладу.</b> <code>fakeStripeAPI</code> імітує оплату. Реального списання грошей немає. Залишок зменшується ще на етапі <code>pending</code>. Автоматичного повернення товарів за простроченим замовленням поки немає.</aside>
+</section>
+<section id="patterns"><header>АРХІТЕКТУРА Й ПАТЕРНИ <span>04 / 07</span></header>
+<h2>Чому код розділений саме так</h2>
+<p>Модулі підказують, <strong>де шукати</strong> потрібну частину магазину. Шари всередині модуля пояснюють, <strong>що змінювати</strong>. А патерни проєктування дають назви рішенням, які повторюються в коді.</p>
+<h3>Сервісний шар · Service Layer</h3>
+<p>Якщо зміниться формула податку, відкриваємо <code>order.service.ts</code>. Якщо клієнту потрібне інше поле у відповіді, починаємо з <code>order.controller.ts</code>. Так правила магазину відокремлені від деталей HTTP.</p>
+<figure><div class="grid"><div><b>Controller</b>Приймає запит і повертає JSON.</div><div><b>Service</b>Вирішує, що має відбутися.</div><div><b>Repository</b>Читає та записує дані.</div><div><b>Model</b>Описує поля документа.</div></div><figcaption>Сервіс вирішує, коли створити замовлення. Репозиторій знає, як зберегти його через Mongoose.</figcaption></figure>
+<h3>Ланцюжок відповідальності · Chain of Responsibility</h3>
+<p>Ланцюжок middleware в Express працює за цим принципом. Кожна функція може передати керування далі через <code>next()</code> або зупинити звичайний шлях запиту. Наприклад, під час створення товару перевірка ролі відсіє покупця ще до запуску контролера.</p>
+<h3>Фабрична функція та передавання залежностей</h3>
+<pre>createUserRouter(authenticateUser)</pre>
+<p>Тут поєднано два прийоми. <strong>Фабрика</strong> створює і повертає налаштований роутер. <strong>Dependency Injection</strong> означає, що потрібну функцію перевірки користувача передаємо ззовні. У тесті на її місце можна передати тестову функцію.</p>
+<h3>DTO · Які дані переходять між шарами</h3>
+<p>DTO описує форму даних для конкретної операції. Схема <code>createOrderSchema</code> очищає кошик від зайвих полів. Із цієї ж схеми TypeScript виводить тип <code>CreateOrderBody</code> через <code>z.infer</code>.</p>
+<aside><b>Як оновлюється рейтинг.</b> Сервіс відгуків викликає <code>refreshRating</code> після кожної зміни. Для оцінок 5 і 3 середнє дорівнює 4. Видалимо оцінку 3 — середнє стане 5. Обидві зміни зберігаються в одній транзакції.</aside>
+</section>
+<section id="stack"><header>ТЕХНОЛОГІЇ <span>05 / 07</span></header>
+<h2>Що робить кожен інструмент</h2>
+<p>Почни з <code>src/server.ts</code>. Він підключає базу й запускає HTTP-сервер. У <code>src/app.ts</code> функція <code>createApp()</code> збирає Express-застосунок. Завдяки цьому тести можуть створити його окремо.</p>
+<article><b>Node.js 26<br>TypeScript · tsx</b><div>Node.js виконує серверний код. TypeScript знаходить невідповідності типів. У розробці <code>tsx watch</code> перезапускає API після змін. Для запуску з <code>dist/</code> компілятор створює JavaScript.</div></article>
+<article><b>Express 4<br>Zod 4</b><div>Express зіставляє HTTP-запити з маршрутами. Zod перевіряє фактичні дані, які надійшли від клієнта. Самі типи TypeScript під час виконання цього не роблять.</div></article>
+<article><b>MongoDB<br>Mongoose 9</b><div>MongoDB зберігає документи. Mongoose дає схеми, моделі та запити. Унікальний індекс за парою <code>product</code> і <code>user</code> обмежує покупця одним відгуком на товар.</div></article>
+<article><b>bcryptjs · JWT<br>cookie-parser</b><div>bcryptjs хешує паролі та перевіряє їх під час входу. JWT містить дані для перевірки сесії. Сервер читає підписані cookie, звіряє сесію з базою й за потреби поновлює токен доступу через refresh-токен.</div></article>
+<article><b>Nodemailer<br>Sharp</b><div>Nodemailer відправляє листи з посиланнями для підтвердження пошти та скидання пароля. Sharp декодує й перевіряє фото товару перед записом у <code>public/uploads/</code>.</div></article>
+<article><b>Helmet · CORS<br>rate-limit</b><div>Helmet виставляє HTTP-заголовки. CORS задає браузеру правила читання відповідей з іншого джерела. Обмежувач частоти запитів стримує надмірний трафік.</div></article>
+<article><b>Jest · Supertest<br>MongoDB Memory Server</b><div>Jest запускає тести. Supertest надсилає запити до Express. Для інтеграційних тестів піднімається окрема тимчасова MongoDB.</div></article>
+<article><b>ESLint · Prettier<br>GitHub Actions</b><div>ESLint перевіряє код, Prettier вирівнює форматування. Після push GitHub Actions автоматично запускає перевірки, тести та збірку.</div></article>
+</section>
+<section id="feature"><header>ПРАКТИКА <span>06 / 07</span></header>
+<h2>Додаємо рекомендовані товари</h2>
+<p><strong>Навчальний приклад.</strong> Для добірки на головній сторінці використаємо поле <code>featured</code> з моделі товару.</p>
+<figure><div class="flow"><b>Каталог · 3 товари</b><span>→</span><b>featured = true</b><span>→</span><b>Добірка · 2 товари</b></div><figcaption>Якщо жоден товар не позначений, повертаємо порожній список і count = 0.</figcaption></figure>
+<h3>1. Домовляємося про запит і відповідь</h3>
+<p><code>GET /api/v1/products/featured</code> доступний гостям. Відповідь — <code>200 OK</code> з полями <code>products</code> і <code>count</code>. Тіла запиту немає, тому окрема схема для нього тут зайва.</p>
+<h3>2. Додаємо метод репозиторію та сервісу</h3>
+<pre>// ProductRepository
+findFeatured(): Promise&lt;ProductEntity[]&gt;;
+// У об’єкті, який повертає mongooseProducts
+async findFeatured() {
+  const docs = await Product.find({ featured: true }).session(session);
+  return docs.map(toProduct);
+},
+// У об’єкті, який повертає createProductService
+getFeaturedProducts: () => products.findFeatured(),</pre>
+<h3>3. У product.controller.ts формуємо відповідь</h3>
+<pre>export const getFeaturedProducts = async (_req: Request, res: Response) => {
+  const rows = await productService.getFeaturedProducts();
+  res.json({ products: rows.map(productResponse), count: rows.length });
+};</pre>
+<h3>4. У product.routes.ts підключаємо контролер</h3>
+<p>Додай <code>getFeaturedProducts</code> до імпорту з <code>./product.controller</code>. Зареєструй шлях перед <code>/:id</code>, інакше Express сприйме слово <code>featured</code> як ID товару.</p>
+<pre>productRouter.get('/featured', getFeaturedProducts);</pre>
+<h3>5. Перевіряємо поведінку</h3>
+<p>Додай <code>findFeatured</code> у <code>tests/support/memory.ts</code>. Перевір порожню й змішану добірки, доступ гостя та маршрут <code>/:id</code>.</p>
+<footer><code>npm run typecheck</code> → <code>npm run lint</code> → <code>npm test</code> → <code>npm run build</code> · <a href="#start">На початок ↑</a></footer>
+</section><section id="domain"><header>АРХІТЕКТУРА НА ПРАКТИЦІ <span>07 / 07</span></header>
+<h2>Як тестувати магазин без MongoDB</h2>
+<p>Уяви, що покупець забрав останній стілець, а записати замовлення не вдалося. Як перевірити, що стілець знову доступний? Простежимо, звідки сервіс отримує дані.</p>
+<figure><div class="flow"><b>Документ MongoDB</b><span>→</span><b>Data Mapper</b><span>→</span><b>ProductEntity</b></div><figcaption>Функція <code>toProduct</code> перетворює ObjectId на рядок і вибирає потрібні поля. У сервісі товар має звичайний <code>id</code>. Для клієнтів API зберігаємо також <code>_id</code>.</figcaption></figure>
+<h3>Контракт репозиторію</h3>
+<p>У <code>product.repository.interface.ts</code> описано, що вміє сховище. Наприклад, <code>findById</code> має повернути товар або <code>null</code>. Цю обіцянку виконують обидві реалізації.</p>
+<figure><div class="grid"><div><b>Під час роботи магазину</b>Репозиторій виконує запит через Mongoose. Дані зберігає MongoDB.</div><div><b>У тесті сервісу</b>Репозиторій знаходить товар за ключем у Map. Після тесту дані можна відкинути.</div></div></figure>
+<h3>Хто обирає сховище?</h3>
+<p>У <code>src/services.ts</code> передаємо залежності у фабрику <code>createOrderService</code>. У тесті викликаємо ту саму фабрику з репозиторієм у пам’яті. Це приклад Dependency Injection.</p>
+<h3>Unit of Work об’єднує зміни</h3>
+<p>Усередині <code>unit.execute</code> сервіс отримує репозиторії однієї транзакції. Тест навмисно спричиняє помилку під час запису замовлення. Зміни в копії даних відкидаються. Перевіряємо, що стілець залишився на складі, а список замовлень порожній.</p>
+<pre>npm test -- services.memory order.service</pre>
+<aside>Тести в пам’яті перевіряють рішення сервісів. Для одночасної покупки останньої одиниці запускаємо інтеграційний тест на тимчасовій MongoDB.</aside>
+<footer><a href="#start">На початок ↑</a></footer></section></main></html>

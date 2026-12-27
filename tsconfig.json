@@ -2,6 +2,8 @@
   "compilerOptions": {
     "allowJs": true,
     "checkJs": false,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "types": ["node"],
     "noEmit": true
   },

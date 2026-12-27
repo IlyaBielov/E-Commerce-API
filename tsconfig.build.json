@@ -6,8 +6,8 @@
     "noEmitOnError": true,
     "module": "Node16",
     "target": "ES2024",
-    "rootDir": ".",
+    "rootDir": "src",
     "outDir": "dist"
   },
-  "include": ["app.ts", "types/**/*.d.ts"]
+  "include": ["src/server.ts", "src/scripts/*.ts"]
 }
