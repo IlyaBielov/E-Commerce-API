@@ -1,8 +1,8 @@
-import { email } from '@sideway/address';
+import { isEmailValid } from '@sideway/address';
 import { z } from 'zod';
 
 // Зберігаємо правила для наявних адрес, включно з тестовими доменами.
-export const emailSchema = z.string().refine(value => email.isValid(value, { tlds: false }), {
+export const emailSchema = z.string().refine(isEmailValid, {
   message: 'Please provide a valid email',
 });
 

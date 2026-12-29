@@ -7,8 +7,17 @@ import type { ProductRepository } from './product.repository.interface';
 
 export function mongooseProducts(session: ClientSession | null): ProductRepository {
   return {
-    async findAll() {
-      return (await Product.find({}).session(session)).map(toProduct);
+    async findAll(skip = 0, limit = 0) {
+      const products = await Product.find({})
+        .sort({ _id: 1 })
+        .skip(skip)
+        .limit(limit)
+        .session(session);
+
+      return products.map(toProduct);
+    },
+    async countAll() {
+      return Product.countDocuments({}).session(session);
     },
     async findById(id) {
       return mapOptional(await Product.findById(id).session(session), toProduct);

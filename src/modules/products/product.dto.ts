@@ -22,3 +22,15 @@ export const updateProductSchema = createProductSchema
 
 export type CreateProductBody = z.infer<typeof createProductSchema>;
 export type UpdateProductBody = z.infer<typeof updateProductSchema>;
+
+const positiveInt = z
+  .string()
+  .regex(/^[1-9]\d*$/)
+  .pipe(z.coerce.number<string>().int().positive());
+
+export const productsQuerySchema = z.object({
+  page: positiveInt.default(1),
+  limit: positiveInt.pipe(z.number().max(100)).default(12),
+});
+
+export type ProductsQuery = z.infer<typeof productsQuerySchema>;

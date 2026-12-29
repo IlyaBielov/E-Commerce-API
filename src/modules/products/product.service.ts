@@ -1,4 +1,4 @@
-import type { CreateProductBody, UpdateProductBody } from './product.dto';
+import type { CreateProductBody, UpdateProductBody, ProductsQuery } from './product.dto';
 import type { ProductRepository } from './product.repository.interface';
 import type { Repositories, UnitOfWork } from '../../shared/unitOfWork';
 import { NotFoundError, ConflictError } from '../../shared/errors';
@@ -18,6 +18,18 @@ export function createProductService(
   return {
     createProduct: (body: CreateProductBody, user: string) => products.create({ ...body, user }),
     getAllProducts: () => products.findAll(),
+    async getProductsPage({ page, limit }: ProductsQuery) {
+      const skip = (page - 1) * limit;
+
+      const items = await products.findAll(skip, limit);
+      const totalProducts = await products.countAll();
+
+      return {
+        items,
+        totalProducts,
+        totalPages: Math.ceil(totalProducts / limit),
+      };
+    },
     async getSingleProduct(id: string) {
       const product = await requireProduct(products, id);
       return { ...product, reviews: await reviews.findByProduct(product.id) };

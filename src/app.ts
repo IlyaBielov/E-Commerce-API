@@ -1,10 +1,9 @@
-import 'express-async-errors'; // Передає помилки з async-обробників в errorHandler
 import { join } from 'node:path';
 import express from 'express';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import morgan from 'morgan';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import mongoSanitize from 'express-mongo-sanitize';
 import cors from 'cors';
@@ -37,15 +36,14 @@ export function createApp() {
 
   app.use(express.json());
   app.use(cookieParser(env.JWT_SECRET));
-  // Відхиляємо заборонені ключі до валідації DTO, не змінюючи запит мовчки.
-  app.use(
-    mongoSanitize({
-      dryRun: true,
-      onSanitize: () => {
-        throw new BadRequestError('Invalid request field');
-      },
-    })
-  );
+  // У Express 5 req.query доступний лише для читання. Перевіряємо ключі без перезапису.
+  app.use((req, _res, next) => {
+    const fields = [req.body, req.params, req.headers, req.query];
+    if (fields.some(value => mongoSanitize.has(value))) {
+      throw new BadRequestError('Invalid request field');
+    }
+    next();
+  });
 
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/users', createUserRouter(authenticateUser));

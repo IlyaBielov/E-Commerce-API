@@ -1,7 +1,7 @@
 import { productResponse, withApiId } from '../../shared/presentation';
 import type { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
-import type { CreateProductBody, UpdateProductBody } from './product.dto';
+import { CreateProductBody, productsQuerySchema, UpdateProductBody } from './product.dto';
 import type { CreateProductParams, CreateProductResponse } from './product.types';
 import type { AuthenticatedLocals } from '../../shared/types/auth';
 import { BadRequestError } from '../../shared/errors';
@@ -16,8 +16,32 @@ export const createProduct = async (
   res.status(StatusCodes.CREATED).json({ product: productResponse(product) });
 };
 
-export const getAllProducts = async (_req: Request, res: Response) => {
+export const getAllProducts = async (req: Request, res: Response) => {
+  const result = productsQuerySchema.safeParse(req.query);
+
+  if (!result.success) {
+    throw new BadRequestError('Invalid pagination parameters');
+  }
+
+  if (req.query.page !== undefined || req.query.limit !== undefined) {
+    const { page, limit } = result.data;
+
+    const { items, totalProducts, totalPages } = await productService.getProductsPage(result.data);
+
+    res.status(StatusCodes.OK).json({
+      products: items.map(productResponse),
+      count: items.length,
+      totalProducts,
+      page,
+      limit,
+      totalPages,
+    });
+
+    return;
+  }
+
   const products = await productService.getAllProducts();
+
   res.status(StatusCodes.OK).json({
     products: products.map(productResponse),
     count: products.length,

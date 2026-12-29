@@ -8,6 +8,7 @@ import type { Session } from '../../src/shared/sessions/token.entity';
 import { BadRequestError, ConflictError } from '../../src/shared/errors';
 
 type Row = Credentials & { resetHash?: string; expires?: Date };
+
 function profile({ id, name, email, role, isVerified, verified }: Row): UserEntity {
   return { id, name, email, role, isVerified, verified };
 }
@@ -168,8 +169,13 @@ export function memoryStore() {
         },
       },
       products: {
-        async findAll() {
-          return structuredClone([...db.products.values()]);
+        async findAll(skip = 0, limit = 0) {
+          const items = [...db.products.values()].sort((a, b) => a.id.localeCompare(b.id));
+
+          return structuredClone(items.slice(skip, limit ? skip + limit : undefined));
+        },
+        async countAll() {
+          return db.products.size;
         },
         async findById(id) {
           return structuredClone(db.products.get(id) ?? null);
@@ -292,6 +298,7 @@ export function memoryStore() {
       },
     };
   }
+
   // Для послідовних тестів фіксуємо копію стану лише після успішного завершення.
   const unit: UnitOfWork = {
     async execute(work) {

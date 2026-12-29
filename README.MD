@@ -167,7 +167,7 @@ tests/
 
 Each module defines Zod schemas in its DTO file and derives TypeScript types with `z.infer`. The [validation middleware](src/shared/middleware/validateBody.middleware.ts) calls `safeParse` and passes the parsed body to the controller. Invalid requests return HTTP 400 with a `msg` string describing the first issue and its field path when available.
 
-- [Shared fields](src/shared/validation/fields.ts) define common rules for names, passwords, product IDs, and amounts in cents. Email validation uses `@sideway/address` with the top-level domain list disabled to keep existing addresses valid.
+- [Shared fields](src/shared/validation/fields.ts) define common rules for names, passwords, product IDs, and amounts in cents. Email validation uses `isEmailValid` from `@sideway/address` 5 without a top-level domain allowlist, so test domains remain valid.
 - [Products](src/modules/products/product.dto.ts) accept zero prices and reject numeric strings. Product and review updates require at least one editable field.
 - Request bodies reject unknown fields. [Cart items](src/modules/orders/order.dto.ts) accept extra fields but pass only the product ID and quantity to the order service.
 
@@ -177,7 +177,7 @@ Product descriptions, reviews, and user names are plain text. Express escapes `<
 
 ## Technology
 
-- **Backend** — Node.js 26, TypeScript, Express 4, Zod 4
+- **Backend** — Node.js 26, TypeScript, Express 5.3, Zod 4
 - **Data** — MongoDB, Mongoose 9
 - **Authentication** — JSON Web Tokens, bcryptjs, Nodemailer
 - **Testing and CI** — Jest, SWC, Supertest, MongoDB Memory Server, GitHub Actions

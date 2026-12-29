@@ -803,6 +803,18 @@ it('logs requests in development mode', async () => {
   }
 });
 
+it('passes async pagination errors to the Express error handler', async () => {
+  await request(app)
+    .get(products + '?page=0')
+    .expect(HTTP.BAD_REQUEST, { msg: 'Invalid pagination parameters' });
+});
+
+it('rejects prohibited query keys without rewriting req.query', async () => {
+  await request(app)
+    .get(products + '?nested.field=test')
+    .expect(HTTP.BAD_REQUEST, { msg: 'Invalid request field' });
+});
+
 it('checks nested field names after parsing JSON', async () => {
   const body = { ...account, profile: { 'nested.field': 'test' } };
   await request(app)
